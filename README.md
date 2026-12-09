@@ -1,10 +1,24 @@
-﻿# ATLAS
+# ATLAS
 
 > 记录所见，构建所知。
 
 ATLAS 是一个本地优先的 Windows 学习工具：把教材、练习册、试卷和手写笔记的照片，整理成可检索的结构化笔记、题目解析、思维导图与 Word 学习报告。
 
 ![ATLAS](docs/screenshots/brand-splash.png)
+
+## 下载即用（Windows x64）
+
+无需安装 Node.js，下载压缩包后解压即可使用：
+
+**[下载 ATLAS v1.6.3 Windows 免安装版](https://github.com/GLZY200834610712/ATLAS/releases/download/v1.6.3/ATLAS-v1.6.3-win-x64.zip)**
+
+1. 解压 ZIP，进入 `ATLAS` 文件夹；
+2. 双击 `ATLAS.exe`；
+3. 首次启动会在该文件夹内自动创建数据目录，笔记、图片、配置和日志都保存在本地；
+4. Word 报告功能需要本机安装 Microsoft Word；
+5. API Key 需在 ATLAS「设置」中自行填写，不会随安装包分发。
+
+> ZIP SHA256：`78466ED06BCD13AAAFE1CFE34686D06EB2A7A2C7299E56C6841289E2B68610CF`
 
 ## 功能
 
