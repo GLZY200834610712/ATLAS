@@ -1,0 +1,347 @@
+{
+  "_meta": {
+    "version": "unknown",
+    "collectedAt": "2026-12-09T09:05:50.414Z",
+    "fixture": "tests/fixtures/notebooks/math-fixture.json",
+    "dataRoot": "tests/fixtures/data",
+    "source": "current working tree（正常运行时）；1.3.0 冻结值由 tests/tools/collect-baseline.mjs 采集",
+    "node": "v24.22.3",
+    "baselineKind": "updated-v1.4",
+    "frozenSource": "tests/fixtures/baseline/source-1.3.0（1.3.0 未改源码快照，仅用于审计）",
+    "updatedAt": "2026-12-09T09:05:51.002Z",
+    "updatedBy": "ATLAS 测试基线更新器",
+    "updateReason": "(未填写；有意识升级请设置 ATLAS_BASELINE_REASON 说明原因，并在 track 报告注明旧值→新值)"
+  },
+  "context": {
+    "sourceImageId": "fixture-math-img-1",
+    "suggestedPage": 7,
+    "kind": "stem"
+  },
+  "summary": {
+    "page": 7,
+    "questionFilter": "marked_only",
+    "markedLabels": [
+      "1.13",
+      "(2)",
+      "1.14"
+    ],
+    "sectionCount": 2,
+    "questionCount": 5,
+    "highlightCount": 2
+  },
+  "normalized": {
+    "page": 7,
+    "questionFilter": "marked_only",
+    "markedLabels": [
+      "1.13",
+      "(2)",
+      "1.14"
+    ],
+    "summary": "本页共 5 题，其中 1.13 题组被圈选。",
+    "sections": [
+      {
+        "heading": "极限与连续",
+        "level": 1,
+        "page": 7,
+        "sourceImageId": "fixture-math-img-1",
+        "items": [
+          {
+            "type": "text",
+            "content": "函数极限的定义：lim(x→a) f(x) = A。",
+            "latex": null,
+            "plain": null
+          },
+          {
+            "type": "bullet",
+            "content": "先判断是否有定义，再求极限。",
+            "latex": null,
+            "plain": null
+          },
+          {
+            "type": "formula",
+            "content": "\\lim_{x \\to 0}\\frac{\\sin x}{x}=1",
+            "latex": "\\lim_{x \\to 0}\\frac{\\sin x}{x}=1",
+            "plain": "lim(x→0) sinx/x = 1"
+          },
+          {
+            "type": "callout",
+            "content": "连续不一定可导，可导一定连续。",
+            "latex": null,
+            "plain": null
+          }
+        ]
+      },
+      {
+        "heading": "求导法则",
+        "level": 2,
+        "page": 7,
+        "sourceImageId": "fixture-math-img-1",
+        "items": [
+          {
+            "type": "text",
+            "content": "链式法则：dy/dx = dy/du · du/dx。",
+            "latex": null,
+            "plain": null
+          },
+          {
+            "type": "formula",
+            "content": "\\frac{d}{dx}(x^{n})=nx^{n-1}",
+            "latex": null,
+            "plain": null
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "number": "1",
+        "page": 7,
+        "type": "解答题",
+        "original": "求 $x^{2}+2x+1=0$ 的根，并说明判别式。",
+        "options": [],
+        "answer": "$x=-1$（二重根）",
+        "steps": [
+          {
+            "title": "",
+            "explanation": "配方得 $\\left(x+1\\right)^{2}=0$。"
+          },
+          {
+            "title": "第二步",
+            "explanation": "所以 $x=-1$，判别式 $\\Delta=0$。"
+          }
+        ],
+        "knowledgePoints": [
+          {
+            "name": "一元二次方程",
+            "explanation": "判别式 $\\Delta=b^{2}-4ac$。",
+            "formula": "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}"
+          }
+        ],
+        "formulas": [
+          {
+            "name": "求根公式",
+            "latex": "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
+            "plain": "x = (-b ± sqrt(b^2-4ac)) / (2a)",
+            "usage": ""
+          }
+        ],
+        "source": "",
+        "sourceQuote": "",
+        "sourceBbox": [
+          0.1,
+          0.2,
+          0.3,
+          0.1
+        ],
+        "analysis": "",
+        "image": null,
+        "sourceImageId": "fixture-math-img-1",
+        "bbox": [
+          0.12,
+          0.15,
+          0.76,
+          0.1
+        ],
+        "confidence": "high",
+        "selectedByMark": true,
+        "markType": "circle",
+        "selectionEvidence": "题号 1 被红笔圈出",
+        "answerMissing": false,
+        "section": "",
+        "subjectKind": "stem"
+      },
+      {
+        "number": "1.13(2)",
+        "page": 8,
+        "type": "计算题",
+        "original": "求极限 $\\lim_{x \\to \\infty}\\left(1+\\frac{1}{x}\\right)^{x}$。",
+        "options": [
+          "A. 1",
+          "B. e",
+          "C. 0",
+          "D. 不存在"
+        ],
+        "answer": "B",
+        "steps": [
+          {
+            "title": "",
+            "explanation": "这是重要极限，$\\lim_{x \\to \\infty}\\left(1+\\frac{1}{x}\\right)^{x}=e$。"
+          }
+        ],
+        "knowledgePoints": [],
+        "formulas": [],
+        "source": "",
+        "sourceQuote": "",
+        "sourceBbox": null,
+        "analysis": "",
+        "image": null,
+        "sourceImageId": "fixture-math-img-1",
+        "bbox": [
+          0.08,
+          0.22,
+          0.84,
+          0.09
+        ],
+        "confidence": "medium",
+        "selectedByMark": true,
+        "markType": "highlighter",
+        "selectionEvidence": "",
+        "answerMissing": false,
+        "section": "",
+        "subjectKind": "stem"
+      },
+      {
+        "number": "3",
+        "page": 7,
+        "type": "解答题",
+        "original": "计算定积分 $\\int_{0}^{1}x^{2}dx$。",
+        "options": [],
+        "answer": "$\\frac{1}{3}$",
+        "steps": [],
+        "knowledgePoints": [],
+        "formulas": [],
+        "source": "",
+        "sourceQuote": "",
+        "sourceBbox": null,
+        "analysis": "",
+        "image": null,
+        "sourceImageId": "fixture-math-img-1",
+        "bbox": null,
+        "confidence": "medium",
+        "selectedByMark": false,
+        "markType": "none",
+        "selectionEvidence": "",
+        "answerMissing": false,
+        "section": "",
+        "subjectKind": "stem"
+      },
+      {
+        "number": "4",
+        "page": 7,
+        "type": "解答题",
+        "original": "解不等式 $x^{2}-4x+3>0$。",
+        "options": [],
+        "answer": "$x<1$ 或 $x>3$",
+        "steps": [
+          {
+            "title": "第 1 步",
+            "explanation": "因式分解 $\\left(x-1\\right)\\left(x-3\\right)>0$。"
+          }
+        ],
+        "knowledgePoints": [],
+        "formulas": [],
+        "source": "",
+        "sourceQuote": "",
+        "sourceBbox": null,
+        "analysis": "",
+        "image": null,
+        "sourceImageId": "fixture-math-img-1",
+        "bbox": [
+          0.9,
+          0.95,
+          0.1,
+          0.05
+        ],
+        "confidence": "low",
+        "selectedByMark": false,
+        "markType": "none",
+        "selectionEvidence": "",
+        "answerMissing": false,
+        "section": "",
+        "subjectKind": "stem"
+      },
+      {
+        "number": "5",
+        "page": 7,
+        "type": "解答题",
+        "original": "无 bbox 题目：判断 $f\\left(x\\right)=x^{2}$ 在 $x=0$ 处是否可导。",
+        "options": [],
+        "answer": "可导，$f'\\left(0\\right)=0$",
+        "steps": [],
+        "knowledgePoints": [],
+        "formulas": [],
+        "source": "",
+        "sourceQuote": "",
+        "sourceBbox": null,
+        "analysis": "",
+        "image": null,
+        "sourceImageId": "fixture-math-img-1",
+        "bbox": null,
+        "confidence": "high",
+        "selectedByMark": true,
+        "markType": "underline",
+        "selectionEvidence": "",
+        "answerMissing": false,
+        "section": "",
+        "subjectKind": "stem"
+      }
+    ],
+    "highlights": [
+      {
+        "text": "重要极限：lim(x→∞) (1+1/x)^x = e",
+        "note": "必背",
+        "page": 7,
+        "book": "微积分练习册",
+        "image": null,
+        "sourceImageId": "fixture-math-img-1",
+        "bbox": [
+          0.1,
+          0.3,
+          0.8,
+          0.08
+        ]
+      },
+      {
+        "text": "导数定义式",
+        "note": "",
+        "page": 7,
+        "book": "微积分练习册",
+        "image": null,
+        "sourceImageId": "fixture-math-img-1",
+        "bbox": [
+          0.08,
+          0.4,
+          0.84,
+          0.08
+        ]
+      }
+    ]
+  },
+  "extractJson": [
+    {
+      "id": "plain-object",
+      "ok": true,
+      "value": {
+        "page_number": 3,
+        "summary": "ok"
+      }
+    },
+    {
+      "id": "fenced-json",
+      "ok": true,
+      "value": {
+        "page_number": 4
+      }
+    },
+    {
+      "id": "leading-text",
+      "ok": true,
+      "value": {
+        "questions": []
+      }
+    },
+    {
+      "id": "latex-escapes",
+      "ok": true,
+      "value": {
+        "latex": "\\(x^2\\)",
+        "plain": "x^2"
+      }
+    },
+    {
+      "id": "invalid",
+      "ok": false,
+      "error": "模型没有返回 JSON"
+    }
+  ]
+}

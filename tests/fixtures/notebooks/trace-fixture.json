@@ -1,0 +1,1312 @@
+{
+  "id": "fixture-trace",
+  "notebookId": "fixture-trace",
+  "name": "v1.4 截图溯源 fixture（6 题 / 13 类场景）",
+  "subject": "math",
+  "customSubject": "",
+  "kind": "stem",
+  "bookName": "微积分练习册",
+  "startPage": 1,
+  "pageStep": 1,
+  "questionHint": "",
+  "analysisNote": "",
+  "recognizeHandwriting": true,
+  "includeNotes": true,
+  "accent": "#3A6DF0",
+  "createdAt": 1765017600000,
+  "updatedAt": 1765017660000,
+  "status": "ready",
+  "stats": {
+    "images": 2,
+    "analyzed": 2,
+    "pages": 2,
+    "questions": 6,
+    "highlights": 0,
+    "sections": 0,
+    "tokens": 12345
+  },
+  "usage": {
+    "promptTokens": 8000,
+    "completionTokens": 4000,
+    "calls": 2
+  },
+  "lastError": null,
+  "sourceImages": [
+    {
+      "id": "fixture-trace-img-1",
+      "fileName": "page-1.jpg",
+      "relPath": "03-数据/notebooks/fixture-trace/images/page-1.jpg",
+      "thumbRelPath": null,
+      "width": 300,
+      "height": 400,
+      "page": 11,
+      "status": "done",
+      "error": null,
+      "regions": [],
+      "markings": [],
+      "addedAt": 1765017600000,
+      "analyzedAt": 1765017610000,
+      "orientationChecked": true,
+      "originalRelPath": "03-数据/notebooks/fixture-trace/originals/page-1.jpg",
+      "originalWidth": 300,
+      "originalHeight": 400,
+      "orientation": {
+        "exifOrientation": null,
+        "exifRotation": 0,
+        "appliedRotation": 0,
+        "detectedRotation": 0,
+        "method": "none",
+        "confidence": "high",
+        "candidateScores": [
+          {
+            "rotation": 0,
+            "score": 0.92,
+            "rank": 1
+          },
+          {
+            "rotation": 90,
+            "score": 0.1,
+            "rank": 2
+          }
+        ],
+        "decision": "none",
+        "ambiguous180": false,
+        "originalSize": {
+          "width": 300,
+          "height": 400
+        },
+        "standardSize": {
+          "width": 300,
+          "height": 400
+        },
+        "checkedAt": 1765017605000,
+        "userOverride": false,
+        "log": [
+          {
+            "at": 1765017601000,
+            "action": "import",
+            "detail": "EXIF 已烘焙"
+          },
+          {
+            "at": 1765017605000,
+            "action": "orient",
+            "rotation": 0,
+            "detail": "fixture 方向记录"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-trace-img-2",
+      "fileName": "page-2.jpg",
+      "relPath": "03-数据/notebooks/fixture-trace/images/page-2.jpg",
+      "thumbRelPath": null,
+      "width": 400,
+      "height": 300,
+      "page": 12,
+      "status": "done",
+      "error": null,
+      "regions": [],
+      "markings": [],
+      "addedAt": 1765017600000,
+      "analyzedAt": 1765017610000,
+      "orientationChecked": true,
+      "originalRelPath": "03-数据/notebooks/fixture-trace/originals/page-2.jpg",
+      "originalWidth": 400,
+      "originalHeight": 300,
+      "orientation": {
+        "exifOrientation": null,
+        "exifRotation": 0,
+        "appliedRotation": 90,
+        "detectedRotation": 90,
+        "method": "local",
+        "confidence": "high",
+        "candidateScores": [
+          {
+            "rotation": 0,
+            "score": 0.1,
+            "rank": 2
+          },
+          {
+            "rotation": 90,
+            "score": 0.92,
+            "rank": 1
+          }
+        ],
+        "decision": "auto",
+        "ambiguous180": false,
+        "originalSize": {
+          "width": 300,
+          "height": 400
+        },
+        "standardSize": {
+          "width": 400,
+          "height": 300
+        },
+        "checkedAt": 1765017605000,
+        "userOverride": false,
+        "log": [
+          {
+            "at": 1765017601000,
+            "action": "import",
+            "detail": "EXIF 已烘焙"
+          },
+          {
+            "at": 1765017605000,
+            "action": "orient",
+            "rotation": 90,
+            "detail": "fixture 方向记录"
+          }
+        ]
+      }
+    }
+  ],
+  "sections": [],
+  "questions": [
+    {
+      "id": "fixture-trace-q-01",
+      "number": "1.1",
+      "page": 11,
+      "type": "解答题",
+      "original": "求函数 f(x)=x^2+2x+1 的最小值。",
+      "options": [],
+      "answer": "fixture 答案",
+      "steps": [
+        {
+          "id": "fixture-trace-q-01-step-1",
+          "title": "第 1 步",
+          "explanation": "fixture 解题步骤（非真实内容）"
+        }
+      ],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": "03-数据/notebooks/fixture-trace/images/crop-1.jpg",
+      "sourceImageId": "fixture-trace-img-1",
+      "bbox": [
+        0.06,
+        0.08,
+        0.88,
+        0.12
+      ],
+      "confidence": "high",
+      "cropStatus": "verified",
+      "cropWarning": "",
+      "screenshotStatus": "MATCHED",
+      "trace": {
+        "questionId": "fixture-trace-q-01",
+        "sourceImageId": "fixture-trace-img-1",
+        "sourcePageId": "fixture-trace-img-1:11",
+        "sourcePage": 11,
+        "originalWidth": 300,
+        "originalHeight": 400,
+        "standardWidth": 300,
+        "standardHeight": 400,
+        "orientation": 0,
+        "coordSpace": "standard",
+        "bbox": [
+          0.06,
+          0.08,
+          0.88,
+          0.12
+        ],
+        "recognitionConfidence": "high",
+        "screenshot": {
+          "status": "MATCHED",
+          "path": "03-数据/notebooks/fixture-trace/images/crop-1.jpg",
+          "bbox": [
+            0.06,
+            0.08,
+            0.88,
+            0.12
+          ],
+          "validated": true,
+          "recovered": false,
+          "pageFallback": false,
+          "attempts": [
+            {
+              "stage": 1,
+              "method": "original-bbox",
+              "bbox": [
+                0.06,
+                0.08,
+                0.88,
+                0.12
+              ],
+              "ok": true,
+              "reason": "题号 1.1 读回命中",
+              "at": 1765017640000
+            }
+          ],
+          "note": "正常 bbox：直接通过校验",
+          "checkedAt": 1765017640000,
+          "validation": {
+            "passed": true,
+            "score": 1.0,
+            "checks": {
+              "fileExists": true,
+              "notBlank": true,
+              "containsNumber": true,
+              "containsStem": true,
+              "optionsMatch": true,
+              "formulaNotClipped": true,
+              "chartComplete": true,
+              "noConflict": true,
+              "orientationOk": true,
+              "traceable": true
+            },
+            "note": "正常 bbox：直接通过校验",
+            "checkedAt": 1765017640000
+          }
+        }
+      },
+      "cropAttempts": [
+        {
+          "stage": 1,
+          "method": "original-bbox",
+          "bbox": [
+            0.06,
+            0.08,
+            0.88,
+            0.12
+          ],
+          "ok": true,
+          "reason": "题号 1.1 读回命中",
+          "at": 1765017640000
+        }
+      ],
+      "subjectKind": "stem",
+      "createdAt": 1765017600000,
+      "cropValidation": {
+        "passed": true,
+        "score": 1.0,
+        "checks": {
+          "fileExists": true,
+          "notBlank": true,
+          "containsNumber": true,
+          "containsStem": true,
+          "optionsMatch": true,
+          "formulaNotClipped": true,
+          "chartComplete": true,
+          "noConflict": true,
+          "orientationOk": true,
+          "traceable": true
+        },
+        "note": "正常 bbox：直接通过校验",
+        "checkedAt": 1765017640000
+      }
+    },
+    {
+      "id": "fixture-trace-q-02",
+      "number": "1.2",
+      "page": 11,
+      "type": "填空题",
+      "original": "计算 lim(x→∞) (1+1/x)^x。",
+      "options": [],
+      "answer": "fixture 答案",
+      "steps": [
+        {
+          "id": "fixture-trace-q-02-step-1",
+          "title": "第 1 步",
+          "explanation": "fixture 解题步骤（非真实内容）"
+        }
+      ],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": null,
+      "sourceImageId": "fixture-trace-img-1",
+      "bbox": null,
+      "confidence": "high",
+      "cropStatus": "unverified",
+      "cropWarning": "模型没有返回 bbox，已使用整页兜底截图",
+      "screenshotStatus": "PAGE_FALLBACK",
+      "trace": {
+        "questionId": "fixture-trace-q-02",
+        "sourceImageId": "fixture-trace-img-1",
+        "sourcePageId": "fixture-trace-img-1:11",
+        "sourcePage": 11,
+        "originalWidth": 300,
+        "originalHeight": 400,
+        "standardWidth": 300,
+        "standardHeight": 400,
+        "orientation": 0,
+        "coordSpace": "standard",
+        "bbox": null,
+        "recognitionConfidence": "high",
+        "screenshot": {
+          "status": "PAGE_FALLBACK",
+          "path": "03-数据/notebooks/fixture-trace/images/page-1.jpg",
+          "bbox": null,
+          "validated": false,
+          "recovered": false,
+          "pageFallback": true,
+          "attempts": [
+            {
+              "stage": 1,
+              "method": "original-bbox",
+              "ok": false,
+              "reason": "bbox 缺失",
+              "at": 1765017640000
+            },
+            {
+              "stage": 2,
+              "method": "ocr-blocks",
+              "ok": false,
+              "reason": "fake adapter 未返回文字块",
+              "at": 1765017640001
+            },
+            {
+              "stage": 6,
+              "method": "page-fallback",
+              "bbox": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "ok": true,
+              "reason": "整页兜底",
+              "at": 1765017640002
+            }
+          ],
+          "note": "缺 bbox：走整页兜底，状态 PAGE_FALLBACK",
+          "checkedAt": 1765017640000,
+          "validation": {
+            "passed": false,
+            "score": 0.35,
+            "checks": {
+              "fileExists": true,
+              "notBlank": false,
+              "containsNumber": false,
+              "containsStem": false,
+              "optionsMatch": false,
+              "formulaNotClipped": true,
+              "chartComplete": true,
+              "noConflict": false,
+              "orientationOk": true,
+              "traceable": true
+            },
+            "note": "缺 bbox：走整页兜底，状态 PAGE_FALLBACK",
+            "checkedAt": 1765017640000
+          }
+        }
+      },
+      "cropAttempts": [
+        {
+          "stage": 1,
+          "method": "original-bbox",
+          "ok": false,
+          "reason": "bbox 缺失",
+          "at": 1765017640000
+        },
+        {
+          "stage": 2,
+          "method": "ocr-blocks",
+          "ok": false,
+          "reason": "fake adapter 未返回文字块",
+          "at": 1765017640001
+        },
+        {
+          "stage": 6,
+          "method": "page-fallback",
+          "bbox": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "ok": true,
+          "reason": "整页兜底",
+          "at": 1765017640002
+        }
+      ],
+      "subjectKind": "stem",
+      "createdAt": 1765017601000
+    },
+    {
+      "id": "fixture-trace-q-03",
+      "number": "1.3",
+      "page": 11,
+      "type": "解答题",
+      "original": "解方程 2x^2-8/x=0。",
+      "options": [],
+      "answer": "fixture 答案",
+      "steps": [
+        {
+          "id": "fixture-trace-q-03-step-1",
+          "title": "第 1 步",
+          "explanation": "fixture 解题步骤（非真实内容）"
+        }
+      ],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": null,
+      "sourceImageId": "fixture-trace-img-1",
+      "bbox": [
+        0.86,
+        0.92,
+        0.3,
+        0.16
+      ],
+      "confidence": "high",
+      "cropStatus": "repaired",
+      "cropWarning": "",
+      "screenshotStatus": "RECOVERED",
+      "trace": {
+        "questionId": "fixture-trace-q-03",
+        "sourceImageId": "fixture-trace-img-1",
+        "sourcePageId": "fixture-trace-img-1:11",
+        "sourcePage": 11,
+        "originalWidth": 300,
+        "originalHeight": 400,
+        "standardWidth": 300,
+        "standardHeight": 400,
+        "orientation": 0,
+        "coordSpace": "standard",
+        "bbox": [
+          0.86,
+          0.92,
+          0.3,
+          0.16
+        ],
+        "recognitionConfidence": "high",
+        "screenshot": {
+          "status": "RECOVERED",
+          "path": "03-数据/notebooks/fixture-trace/images/crop-2.jpg",
+          "bbox": [
+            0.72,
+            0.86,
+            0.26,
+            0.1
+          ],
+          "validated": true,
+          "recovered": true,
+          "pageFallback": false,
+          "attempts": [
+            {
+              "stage": 1,
+              "method": "original-bbox",
+              "bbox": [
+                0.86,
+                0.92,
+                0.3,
+                0.16
+              ],
+              "ok": false,
+              "reason": "bbox 越界（x+w>1, y+h>1）",
+              "at": 1765017640000
+            },
+            {
+              "stage": 2,
+              "method": "ocr-blocks",
+              "bbox": [
+                0.72,
+                0.86,
+                0.26,
+                0.1
+              ],
+              "ok": true,
+              "reason": "OCR 文字块重组成功",
+              "at": 1765017640001
+            }
+          ],
+          "note": "bbox 越界：阶段 2 OCR 区域重组合恢复",
+          "checkedAt": 1765017640000,
+          "validation": {
+            "passed": true,
+            "score": 1.0,
+            "checks": {
+              "fileExists": true,
+              "notBlank": true,
+              "containsNumber": true,
+              "containsStem": true,
+              "optionsMatch": true,
+              "formulaNotClipped": true,
+              "chartComplete": true,
+              "noConflict": true,
+              "orientationOk": true,
+              "traceable": true
+            },
+            "note": "bbox 越界：阶段 2 OCR 区域重组合恢复",
+            "checkedAt": 1765017640000
+          }
+        }
+      },
+      "cropAttempts": [
+        {
+          "stage": 1,
+          "method": "original-bbox",
+          "bbox": [
+            0.86,
+            0.92,
+            0.3,
+            0.16
+          ],
+          "ok": false,
+          "reason": "bbox 越界（x+w>1, y+h>1）",
+          "at": 1765017640000
+        },
+        {
+          "stage": 2,
+          "method": "ocr-blocks",
+          "bbox": [
+            0.72,
+            0.86,
+            0.26,
+            0.1
+          ],
+          "ok": true,
+          "reason": "OCR 文字块重组成功",
+          "at": 1765017640001
+        }
+      ],
+      "subjectKind": "stem",
+      "createdAt": 1765017602000,
+      "cropValidation": {
+        "passed": true,
+        "score": 1.0,
+        "checks": {
+          "fileExists": true,
+          "notBlank": true,
+          "containsNumber": true,
+          "containsStem": true,
+          "optionsMatch": true,
+          "formulaNotClipped": true,
+          "chartComplete": true,
+          "noConflict": true,
+          "orientationOk": true,
+          "traceable": true
+        },
+        "note": "bbox 越界：阶段 2 OCR 区域重组合恢复",
+        "checkedAt": 1765017640000
+      }
+    },
+    {
+      "id": "fixture-trace-q-04",
+      "number": "1.4",
+      "page": 11,
+      "type": "选择题",
+      "original": "下列哪个是 e^y·y′ 的正确写法？",
+      "options": [
+        "A. e^y y'",
+        "B. e^y / y'",
+        "C. e^y + y'",
+        "D. ln(e^y)"
+      ],
+      "answer": "fixture 答案",
+      "steps": [
+        {
+          "id": "fixture-trace-q-04-step-1",
+          "title": "第 1 步",
+          "explanation": "fixture 解题步骤（非真实内容）"
+        }
+      ],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": "03-数据/notebooks/fixture-trace/images/crop-missing.jpg",
+      "sourceImageId": "fixture-trace-img-1",
+      "bbox": [
+        0.06,
+        0.55,
+        0.88,
+        0.12
+      ],
+      "confidence": "high",
+      "cropStatus": "failed",
+      "cropWarning": "截图文件不存在，需要重新恢复",
+      "screenshotStatus": "PENDING_REVIEW",
+      "trace": {
+        "questionId": "fixture-trace-q-04",
+        "sourceImageId": "fixture-trace-img-1",
+        "sourcePageId": "fixture-trace-img-1:11",
+        "sourcePage": 11,
+        "originalWidth": 300,
+        "originalHeight": 400,
+        "standardWidth": 300,
+        "standardHeight": 400,
+        "orientation": 0,
+        "coordSpace": "standard",
+        "bbox": [
+          0.06,
+          0.55,
+          0.88,
+          0.12
+        ],
+        "recognitionConfidence": "high",
+        "screenshot": {
+          "status": "PENDING_REVIEW",
+          "path": "03-数据/notebooks/fixture-trace/images/crop-missing.jpg",
+          "bbox": [
+            0.06,
+            0.55,
+            0.88,
+            0.12
+          ],
+          "validated": false,
+          "recovered": false,
+          "pageFallback": false,
+          "attempts": [
+            {
+              "stage": 1,
+              "method": "original-bbox",
+              "bbox": [
+                0.06,
+                0.55,
+                0.88,
+                0.12
+              ],
+              "ok": false,
+              "reason": "裁剪文件不存在",
+              "at": 1765017640000
+            }
+          ],
+          "note": "crop 文件不存在：应进入恢复阶段，不得直接写 null",
+          "checkedAt": 1765017640000,
+          "validation": {
+            "passed": false,
+            "score": 0.35,
+            "checks": {
+              "fileExists": true,
+              "notBlank": false,
+              "containsNumber": false,
+              "containsStem": false,
+              "optionsMatch": false,
+              "formulaNotClipped": true,
+              "chartComplete": true,
+              "noConflict": false,
+              "orientationOk": true,
+              "traceable": true
+            },
+            "note": "crop 文件不存在：应进入恢复阶段，不得直接写 null",
+            "checkedAt": 1765017640000
+          }
+        }
+      },
+      "cropAttempts": [
+        {
+          "stage": 1,
+          "method": "original-bbox",
+          "bbox": [
+            0.06,
+            0.55,
+            0.88,
+            0.12
+          ],
+          "ok": false,
+          "reason": "裁剪文件不存在",
+          "at": 1765017640000
+        }
+      ],
+      "subjectKind": "stem",
+      "createdAt": 1765017603000
+    },
+    {
+      "id": "fixture-trace-q-05",
+      "number": "1.5",
+      "page": 11,
+      "type": "解答题",
+      "original": "已知 f(x₀+2h)-f(x₀) 与 h 的关系，求 [f(x₀+2h)-f(x₀)]/h 的极限。",
+      "options": [],
+      "answer": "fixture 答案",
+      "steps": [
+        {
+          "id": "fixture-trace-q-05-step-1",
+          "title": "第 1 步",
+          "explanation": "fixture 解题步骤（非真实内容）"
+        }
+      ],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": "03-数据/notebooks/fixture-trace/images/crop-3.jpg",
+      "sourceImageId": "fixture-trace-img-1",
+      "bbox": [
+        0.06,
+        0.38,
+        0.88,
+        0.12
+      ],
+      "confidence": "high",
+      "cropStatus": "corrected",
+      "cropWarning": "",
+      "screenshotStatus": "MATCHED",
+      "trace": {
+        "questionId": "fixture-trace-q-05",
+        "sourceImageId": "fixture-trace-img-1",
+        "sourcePageId": "fixture-trace-img-1:11",
+        "sourcePage": 11,
+        "originalWidth": 300,
+        "originalHeight": 400,
+        "standardWidth": 300,
+        "standardHeight": 400,
+        "orientation": 0,
+        "coordSpace": "standard",
+        "bbox": [
+          0.06,
+          0.38,
+          0.88,
+          0.12
+        ],
+        "recognitionConfidence": "high",
+        "screenshot": {
+          "status": "MATCHED",
+          "path": "03-数据/notebooks/fixture-trace/images/crop-3.jpg",
+          "bbox": [
+            0.06,
+            0.38,
+            0.88,
+            0.12
+          ],
+          "validated": true,
+          "recovered": false,
+          "pageFallback": false,
+          "attempts": [
+            {
+              "stage": 1,
+              "method": "original-bbox",
+              "bbox": [
+                0.06,
+                0.38,
+                0.88,
+                0.12
+              ],
+              "ok": false,
+              "reason": "读回只命中题号、题干被截断",
+              "at": 1765017640000
+            },
+            {
+              "stage": 3,
+              "method": "text-anchor",
+              "bbox": [
+                0.06,
+                0.375,
+                0.88,
+                0.13
+              ],
+              "ok": true,
+              "reason": "文本锚点重定位成功",
+              "at": 1765017640001
+            }
+          ],
+          "note": "题号/题干分离 + 多文本块：阶段 3 文本锚点恢复",
+          "checkedAt": 1765017640000,
+          "validation": {
+            "passed": true,
+            "score": 1.0,
+            "checks": {
+              "fileExists": true,
+              "notBlank": true,
+              "containsNumber": true,
+              "containsStem": true,
+              "optionsMatch": true,
+              "formulaNotClipped": true,
+              "chartComplete": true,
+              "noConflict": true,
+              "orientationOk": true,
+              "traceable": true
+            },
+            "note": "题号/题干分离 + 多文本块：阶段 3 文本锚点恢复",
+            "checkedAt": 1765017640000
+          }
+        }
+      },
+      "cropAttempts": [
+        {
+          "stage": 1,
+          "method": "original-bbox",
+          "bbox": [
+            0.06,
+            0.38,
+            0.88,
+            0.12
+          ],
+          "ok": false,
+          "reason": "读回只命中题号、题干被截断",
+          "at": 1765017640000
+        },
+        {
+          "stage": 3,
+          "method": "text-anchor",
+          "bbox": [
+            0.06,
+            0.375,
+            0.88,
+            0.13
+          ],
+          "ok": true,
+          "reason": "文本锚点重定位成功",
+          "at": 1765017640001
+        }
+      ],
+      "subjectKind": "stem",
+      "createdAt": 1765017604000,
+      "cropValidation": {
+        "passed": true,
+        "score": 1.0,
+        "checks": {
+          "fileExists": true,
+          "notBlank": true,
+          "containsNumber": true,
+          "containsStem": true,
+          "optionsMatch": true,
+          "formulaNotClipped": true,
+          "chartComplete": true,
+          "noConflict": true,
+          "orientationOk": true,
+          "traceable": true
+        },
+        "note": "题号/题干分离 + 多文本块：阶段 3 文本锚点恢复",
+        "checkedAt": 1765017640000
+      }
+    },
+    {
+      "id": "fixture-trace-q-06",
+      "number": "2.1",
+      "page": 12,
+      "type": "解答题",
+      "original": "横向页题目：计算 |1 2; 3 4| 的行列式。",
+      "options": [],
+      "answer": "fixture 答案",
+      "steps": [
+        {
+          "id": "fixture-trace-q-06-step-1",
+          "title": "第 1 步",
+          "explanation": "fixture 解题步骤（非真实内容）"
+        }
+      ],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": "03-数据/notebooks/fixture-trace/images/crop-4.jpg",
+      "sourceImageId": "fixture-trace-img-2",
+      "bbox": [
+        0.1,
+        0.2,
+        0.8,
+        0.1
+      ],
+      "confidence": "high",
+      "cropStatus": "unverified",
+      "cropWarning": "方向快照不一致（trace.orientation=90），需要按 coords 转换后重裁",
+      "screenshotStatus": "PENDING_REVIEW",
+      "trace": {
+        "questionId": "fixture-trace-q-06",
+        "sourceImageId": "fixture-trace-img-2",
+        "sourcePageId": "fixture-trace-img-2:12",
+        "sourcePage": 12,
+        "originalWidth": 300,
+        "originalHeight": 400,
+        "standardWidth": 400,
+        "standardHeight": 300,
+        "orientation": 90,
+        "coordSpace": "standard",
+        "bbox": [
+          0.1,
+          0.2,
+          0.8,
+          0.1
+        ],
+        "recognitionConfidence": "high",
+        "screenshot": {
+          "status": "PENDING_REVIEW",
+          "path": "03-数据/notebooks/fixture-trace/images/crop-4.jpg",
+          "bbox": [
+            0.1,
+            0.2,
+            0.8,
+            0.1
+          ],
+          "validated": false,
+          "recovered": false,
+          "pageFallback": false,
+          "attempts": [
+            {
+              "stage": 1,
+              "method": "original-bbox",
+              "bbox": [
+                0.1,
+                0.2,
+                0.8,
+                0.1
+              ],
+              "ok": false,
+              "reason": "orientation 快照不一致",
+              "at": 1765017640000
+            }
+          ],
+          "note": "方向错误：trace.orientation=90 与当前 image.orientation.appliedRotation=0 不一致",
+          "checkedAt": 1765017640000,
+          "validation": {
+            "passed": false,
+            "score": 0.35,
+            "checks": {
+              "fileExists": true,
+              "notBlank": false,
+              "containsNumber": false,
+              "containsStem": false,
+              "optionsMatch": false,
+              "formulaNotClipped": true,
+              "chartComplete": true,
+              "noConflict": false,
+              "orientationOk": true,
+              "traceable": true
+            },
+            "note": "方向错误：trace.orientation=90 与当前 image.orientation.appliedRotation=0 不一致",
+            "checkedAt": 1765017640000
+          }
+        }
+      },
+      "cropAttempts": [
+        {
+          "stage": 1,
+          "method": "original-bbox",
+          "bbox": [
+            0.1,
+            0.2,
+            0.8,
+            0.1
+          ],
+          "ok": false,
+          "reason": "orientation 快照不一致",
+          "at": 1765017640000
+        }
+      ],
+      "subjectKind": "stem",
+      "createdAt": 1765017605000
+    }
+  ],
+  "highlights": [],
+  "mindmap": {
+    "id": "fixture-mm-root",
+    "title": "微积分",
+    "children": [
+      {
+        "id": "fixture-mm-1",
+        "title": "极限",
+        "children": []
+      },
+      {
+        "id": "fixture-mm-2",
+        "title": "导数",
+        "children": []
+      },
+      {
+        "id": "fixture-mm-3",
+        "title": "积分",
+        "children": []
+      }
+    ]
+  },
+  "mindmapAt": 1765017630000,
+  "scope": null,
+  "_fixture": {
+    "purpose": "Track B 六阶段截图恢复与 trace-validate 的输入；questions 覆盖正常/缺 bbox/越界/crop 缺失/方向不一致等起始状态，pageDefinitions 提供 fake VisionAdapter 需要的印刷块元数据",
+    "dataRoot": "tests/fixtures/data",
+    "pageDefinitions": [
+      {
+        "pageId": "fixture-trace-img-1:11",
+        "sourceImageId": "fixture-trace-img-1",
+        "page": 11,
+        "size": {
+          "width": 300,
+          "height": 400
+        },
+        "blocks": [
+          {
+            "id": "b-1-number",
+            "type": "number",
+            "bbox": [
+              0.06,
+              0.08,
+              0.1,
+              0.03
+            ],
+            "text": "1.1"
+          },
+          {
+            "id": "b-1-stem",
+            "type": "stem",
+            "bbox": [
+              0.16,
+              0.08,
+              0.78,
+              0.12
+            ],
+            "text": "求函数 f(x)=x^2+2x+1 的最小值。"
+          },
+          {
+            "id": "b-2-number",
+            "type": "number",
+            "bbox": [
+              0.06,
+              0.2,
+              0.1,
+              0.03
+            ],
+            "text": "1.2"
+          },
+          {
+            "id": "b-2-stem",
+            "type": "stem",
+            "bbox": [
+              0.16,
+              0.2,
+              0.78,
+              0.12
+            ],
+            "text": "计算 lim(x→∞) (1+1/x)^x。"
+          },
+          {
+            "id": "b-3-number",
+            "type": "number",
+            "bbox": [
+              0.06,
+              0.32,
+              0.1,
+              0.03
+            ],
+            "text": "1.3"
+          },
+          {
+            "id": "b-3-stem",
+            "type": "stem",
+            "bbox": [
+              0.16,
+              0.32,
+              0.78,
+              0.12
+            ],
+            "text": "解方程 2x^2-8/x=0。"
+          },
+          {
+            "id": "b-4-number",
+            "type": "number",
+            "bbox": [
+              0.06,
+              0.48,
+              0.1,
+              0.03
+            ],
+            "text": "1.4"
+          },
+          {
+            "id": "b-4-stem",
+            "type": "stem",
+            "bbox": [
+              0.16,
+              0.48,
+              0.78,
+              0.07
+            ],
+            "text": "下列哪个是 e^y·y′ 的正确写法？"
+          },
+          {
+            "id": "b-4-options",
+            "type": "options",
+            "bbox": [
+              0.1,
+              0.56,
+              0.8,
+              0.11
+            ],
+            "text": "A. e^y y'  B. e^y / y'  C. e^y + y'  D. ln(e^y)",
+            "optionCount": 4
+          },
+          {
+            "id": "b-5-number",
+            "type": "number",
+            "bbox": [
+              0.06,
+              0.38,
+              0.1,
+              0.03
+            ],
+            "text": "1.5"
+          },
+          {
+            "id": "b-5-stem",
+            "type": "stem",
+            "bbox": [
+              0.16,
+              0.38,
+              0.78,
+              0.12
+            ],
+            "text": "已知 f(x₀+2h)-f(x₀) 与 h 的关系，求 [f(x₀+2h)-f(x₀)]/h 的极限。"
+          },
+          {
+            "id": "b-table",
+            "type": "table",
+            "bbox": [
+              0.08,
+              0.68,
+              0.84,
+              0.14
+            ],
+            "text": "表：f(x) 对照表"
+          },
+          {
+            "id": "b-footer",
+            "type": "footer",
+            "bbox": [
+              0.44,
+              0.95,
+              0.12,
+              0.03
+            ],
+            "text": "11"
+          }
+        ]
+      },
+      {
+        "pageId": "fixture-trace-img-2:12",
+        "sourceImageId": "fixture-trace-img-2",
+        "page": 12,
+        "size": {
+          "width": 400,
+          "height": 300
+        },
+        "blocks": [
+          {
+            "id": "b-6-number",
+            "type": "number",
+            "bbox": [
+              0.1,
+              0.2,
+              0.08,
+              0.05
+            ],
+            "text": "2.1"
+          },
+          {
+            "id": "b-6-stem",
+            "type": "stem",
+            "bbox": [
+              0.2,
+              0.2,
+              0.7,
+              0.1
+            ],
+            "text": "横向页题目：计算 |1 2; 3 4| 的行列式。"
+          },
+          {
+            "id": "b-6-chart",
+            "type": "figure",
+            "bbox": [
+              0.2,
+              0.4,
+              0.4,
+              0.2
+            ],
+            "text": "图形/表格占位"
+          }
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "normal",
+        "questionIds": [
+          "fixture-trace-q-01"
+        ],
+        "description": "正常 bbox，校验通过（MATCHED）"
+      },
+      {
+        "id": "missing_bbox",
+        "questionIds": [
+          "fixture-trace-q-02"
+        ],
+        "description": "缺 bbox → 整页兜底（PAGE_FALLBACK）"
+      },
+      {
+        "id": "bbox_out_of_range",
+        "questionIds": [
+          "fixture-trace-q-03"
+        ],
+        "description": "bbox 越界 → OCR 文字块重组恢复（RECOVERED）"
+      },
+      {
+        "id": "crop_file_missing",
+        "questionIds": [
+          "fixture-trace-q-04"
+        ],
+        "description": "crop 文件不存在 → 恢复阶段（PENDING_REVIEW）"
+      },
+      {
+        "id": "number_stem_separated",
+        "questionIds": [
+          "fixture-trace-q-05"
+        ],
+        "description": "题号/题干分离、多文本块 → 文本锚点恢复"
+      },
+      {
+        "id": "orientation_mismatch",
+        "questionIds": [
+          "fixture-trace-q-06"
+        ],
+        "description": "trace.orientation=90 与当前 appliedRotation=0 不一致 → coords 转换"
+      },
+      {
+        "id": "options_case",
+        "questionIds": [
+          "fixture-trace-q-04"
+        ],
+        "description": "4 个选项，可用 pageDefinitions 的 options 块"
+      },
+      {
+        "id": "complex_formula",
+        "questionIds": [
+          "fixture-trace-q-03",
+          "fixture-trace-q-05"
+        ],
+        "description": "含分式/指数/极限的复杂公式题干"
+      },
+      {
+        "id": "figure_table",
+        "questionIds": [
+          "fixture-trace-q-01"
+        ],
+        "description": "pageDefinitions 里有 table/figure 块"
+      },
+      {
+        "id": "two_column",
+        "questionIds": [
+          "fixture-trace-q-05"
+        ],
+        "description": "多栏/多文本块（fake adapter 可按 blocks 合成双栏）"
+      },
+      {
+        "id": "cross_page",
+        "questionIds": [
+          "fixture-trace-q-06"
+        ],
+        "description": "跨页：第 11/12 页，sourcePageId 不同"
+      },
+      {
+        "id": "similar_questions",
+        "questionIds": [
+          "fixture-trace-q-01",
+          "fixture-trace-q-05"
+        ],
+        "description": "相似题文本，用于验证错误匹配率=0"
+      },
+      {
+        "id": "first_miss",
+        "questionIds": [
+          "fixture-trace-q-02",
+          "fixture-trace-q-04"
+        ],
+        "description": "首次完全漏检/裁剪失败，必须走恢复而不是写 null"
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "_meta": {
+    "version": "unknown",
+    "collectedAt": "2026-12-09T09:05:50.414Z",
+    "fixture": "tests/fixtures/notebooks/math-fixture.json",
+    "dataRoot": "tests/fixtures/data",
+    "source": "current working tree（正常运行时）；1.3.0 冻结值由 tests/tools/collect-baseline.mjs 采集",
+    "node": "v24.22.3",
+    "baselineKind": "updated-v1.4",
+    "frozenSource": "tests/fixtures/baseline/source-1.3.0（1.3.0 未改源码快照，仅用于审计）",
+    "updatedAt": "2026-12-09T09:05:51.001Z",
+    "updatedBy": "ATLAS 测试基线更新器",
+    "updateReason": "(未填写；有意识升级请设置 ATLAS_BASELINE_REASON 说明原因，并在 track 报告注明旧值→新值)"
+  },
+  "docx": {
+    "ok": true,
+    "bytesApprox": 123136,
+    "zipEntries": 30,
+    "documentXmlBytes": 251745,
+    "documentXmlSha256": "3e2b7014d7562ac945460b267411933c71fba8b836bcd39adcbda8538feba5f5",
+    "paragraphs": 493,
+    "headings": 20,
+    "headingParagraphs": 21,
+    "oMath": 299,
+    "oMathPara": 0,
+    "blipRefs": 21,
+    "mediaFiles": 7,
+    "mediaExtensions": {
+      ".jpg": 5,
+      ".png": 2
+    },
+    "mediaBytes": 111309,
+    "hasContentTypes": true,
+    "hasStyles": true,
+    "hasFooter": true
+  },
+  "fieldLabels": {
+    "original": 20,
+    "steps": 20,
+    "answer": 20,
+    "knowledge": 20,
+    "formulas": 20,
+    "analysis": 20
+  },
+  "counts": {
+    "questions": 20,
+    "steps": 44,
+    "options": 35,
+    "knowledgePoints": 20,
+    "formulas": 20,
+    "sections": 3,
+    "noteItems": 9,
+    "highlights": 3,
+    "sourceImages": 2
+  },
+  "residue": {
+    "dollar": 0,
+    "latexCommand": 0,
+    "caretBrace": 0,
+    "unicodeMathGlyphs": 0,
+    "limText": 0
+  },
+  "readImageSize": [
+    {
+      "file": "03-数据/notebooks/fixture-math/images/page-1.jpg",
+      "size": {
+        "width": 300,
+        "height": 400
+      }
+    },
+    {
+      "file": "03-数据/notebooks/fixture-math/images/crop-2.jpg",
+      "size": {
+        "width": 320,
+        "height": 200
+      }
+    },
+    {
+      "file": "(not-an-image)",
+      "size": null
+    }
+  ],
+  "mediaDir": "word/media"
+}

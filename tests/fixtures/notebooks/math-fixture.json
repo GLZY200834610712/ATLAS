@@ -1,0 +1,1515 @@
+{
+  "id": "fixture-math",
+  "notebookId": "fixture-math",
+  "name": "v1.4 公式基线（20 类）",
+  "subject": "math",
+  "customSubject": "",
+  "kind": "stem",
+  "bookName": "微积分练习册",
+  "startPage": 1,
+  "pageStep": 1,
+  "questionHint": "",
+  "analysisNote": "",
+  "recognizeHandwriting": true,
+  "includeNotes": true,
+  "accent": "#3A6DF0",
+  "createdAt": 1765017600000,
+  "updatedAt": 1765017660000,
+  "status": "ready",
+  "stats": {
+    "images": 2,
+    "analyzed": 2,
+    "pages": 2,
+    "questions": 20,
+    "highlights": 3,
+    "sections": 3,
+    "tokens": 12345
+  },
+  "usage": {
+    "promptTokens": 8000,
+    "completionTokens": 4000,
+    "calls": 2
+  },
+  "lastError": null,
+  "sourceImages": [
+    {
+      "id": "fixture-math-img-1",
+      "fileName": "page-1.jpg",
+      "relPath": "03-数据/notebooks/fixture-math/images/page-1.jpg",
+      "thumbRelPath": null,
+      "width": 300,
+      "height": 400,
+      "page": 1,
+      "status": "done",
+      "error": null,
+      "regions": [],
+      "markings": [],
+      "addedAt": 1765017600000,
+      "analyzedAt": 1765017610000,
+      "orientationChecked": true,
+      "orientation": {
+        "exifOrientation": null,
+        "exifRotation": 0,
+        "appliedRotation": 0,
+        "detectedRotation": 0,
+        "method": "none",
+        "confidence": "high",
+        "candidateScores": [
+          {
+            "rotation": 0,
+            "score": 0.92,
+            "rank": 1
+          },
+          {
+            "rotation": 90,
+            "score": 0.1,
+            "rank": 2
+          }
+        ],
+        "decision": "none",
+        "ambiguous180": false,
+        "originalSize": {
+          "width": 300,
+          "height": 400
+        },
+        "standardSize": {
+          "width": 300,
+          "height": 400
+        },
+        "checkedAt": 1765017605000,
+        "userOverride": false,
+        "log": [
+          {
+            "at": 1765017601000,
+            "action": "import",
+            "detail": "EXIF 已烘焙"
+          },
+          {
+            "at": 1765017605000,
+            "action": "orient",
+            "rotation": 0,
+            "detail": "fixture 方向记录"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture-math-img-2",
+      "fileName": "page-2.jpg",
+      "relPath": "03-数据/notebooks/fixture-math/images/page-2.jpg",
+      "thumbRelPath": null,
+      "width": 300,
+      "height": 400,
+      "page": 2,
+      "status": "done",
+      "error": null,
+      "regions": [],
+      "markings": [],
+      "addedAt": 1765017600000,
+      "analyzedAt": 1765017610000,
+      "orientationChecked": true,
+      "orientation": {
+        "exifOrientation": null,
+        "exifRotation": 0,
+        "appliedRotation": 0,
+        "detectedRotation": 0,
+        "method": "none",
+        "confidence": "high",
+        "candidateScores": [
+          {
+            "rotation": 0,
+            "score": 0.92,
+            "rank": 1
+          },
+          {
+            "rotation": 90,
+            "score": 0.1,
+            "rank": 2
+          }
+        ],
+        "decision": "none",
+        "ambiguous180": false,
+        "originalSize": {
+          "width": 300,
+          "height": 400
+        },
+        "standardSize": {
+          "width": 300,
+          "height": 400
+        },
+        "checkedAt": 1765017605000,
+        "userOverride": false,
+        "log": [
+          {
+            "at": 1765017601000,
+            "action": "import",
+            "detail": "EXIF 已烘焙"
+          },
+          {
+            "at": 1765017605000,
+            "action": "orient",
+            "rotation": 0,
+            "detail": "fixture 方向记录"
+          }
+        ]
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "fixture-section-1",
+      "heading": "极限与导数要点",
+      "level": 1,
+      "items": [
+        {
+          "id": "fixture-note-1",
+          "type": "text",
+          "content": "极限定义：$\\lim_{x \\to a} f(x) = A$，也可以用旧式写法 lim(x→a) f(x) = A 表示。"
+        },
+        {
+          "id": "fixture-note-2",
+          "type": "bullet",
+          "content": "求导前先化简；分式求导注意分母不为零。"
+        },
+        {
+          "id": "fixture-note-3",
+          "type": "formula",
+          "content": "\\frac{d}{dx}x^{2}=2x",
+          "latex": "\\frac{d}{dx}x^{2}=2x",
+          "plain": "d/dx(x^2) = 2x"
+        },
+        {
+          "id": "fixture-note-4",
+          "type": "callout",
+          "content": "重要：∫_0^1 x^2 dx = 1/3，不要漏掉积分常数。"
+        }
+      ],
+      "sourceImageId": "fixture-math-img-1",
+      "page": 1
+    },
+    {
+      "id": "fixture-section-2",
+      "heading": "公式速查",
+      "level": 2,
+      "items": [
+        {
+          "id": "fixture-note-5",
+          "type": "bullet",
+          "content": "平方差：a^2 - b^2 = (a-b)(a+b)"
+        },
+        {
+          "id": "fixture-note-6",
+          "type": "formula",
+          "content": "\\sqrt{1+\\sqrt{1+x}}",
+          "latex": "\\sqrt{1+\\sqrt{1+x}}",
+          "plain": "√(1+√(1+x))"
+        },
+        {
+          "id": "fixture-note-7",
+          "type": "text",
+          "content": "指数与对数互为反函数：ln(e^x) = x。"
+        }
+      ],
+      "sourceImageId": "fixture-math-img-2",
+      "page": 2
+    },
+    {
+      "id": "fixture-section-3",
+      "heading": "易错点",
+      "level": 1,
+      "items": [
+        {
+          "id": "fixture-note-8",
+          "type": "callout",
+          "content": "矩阵行列式与矩阵本身不是一个东西：|A| 才是行列式。"
+        },
+        {
+          "id": "fixture-note-9",
+          "type": "bullet",
+          "content": "解不等式时乘以负数要变号。"
+        }
+      ],
+      "sourceImageId": "fixture-math-img-1",
+      "page": 1
+    }
+  ],
+  "questions": [
+    {
+      "id": "fixture-math-q-01",
+      "number": "1.1",
+      "page": 1,
+      "type": "解答题",
+      "original": "计算 12 + 3 × 4 的值。 已有 LaTeX 写法：$12+3\\times 4=24$；旧式写法：12 + 3 × 4 = 24。",
+      "options": [
+        "A. 正确",
+        "B. 错误",
+        "C. 无法判断"
+      ],
+      "answer": "24",
+      "steps": [
+        {
+          "id": "fixture-step-1-1",
+          "title": "第 1 步 · 识别公式（$12+3\\times 4=24$）",
+          "explanation": "先把题目整理成标准形式：$12+3\\times 4=24$；旧式写法为 12 + 3 × 4 = 24。"
+        },
+        {
+          "id": "fixture-step-1-2",
+          "title": "第 2 步 · 四则运算",
+          "explanation": "代入定义或定理化简，得到 24。关键中间式：12 + 3 * 4 = 24。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-1-1",
+          "name": "四则运算基本公式",
+          "explanation": "记住 $12+3\\times 4=24$ 对应的 12 + 3 × 4 = 24 形式。",
+          "formula": "12+3\\times 4=24"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-1-1",
+          "name": "四则运算",
+          "latex": "12+3\\times 4=24",
+          "plain": "12 + 3 × 4 = 24",
+          "usage": "在 四则运算 题中使用；旧式写法 12 + 3 * 4 = 24。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查四则运算，答案：24。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-1.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.06,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017601000
+    },
+    {
+      "id": "fixture-math-q-02",
+      "number": "1.2",
+      "page": 1,
+      "type": "填空题",
+      "original": "写出圆方程 x^2 + y^2 = r^2 并指出圆心。 已有 LaTeX 写法：$x^{2}+y^{2}=r^{2}$；旧式写法：x^2 + y^2 = r^2。",
+      "options": [],
+      "answer": "圆心 (0, 0)，半径 r",
+      "steps": [
+        {
+          "id": "fixture-step-2-1",
+          "title": "第 1 步 · 识别公式（$x^{2}+y^{2}=r^{2}$）",
+          "explanation": "先把题目整理成标准形式：$x^{2}+y^{2}=r^{2}$；旧式写法为 x^2 + y^2 = r^2。"
+        },
+        {
+          "id": "fixture-step-2-2",
+          "title": "第 2 步 · 上下标",
+          "explanation": "代入定义或定理化简，得到 圆心 (0, 0)，半径 r。关键中间式：x^2 + y^2 = r^2。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-2-1",
+          "name": "上下标基本公式",
+          "explanation": "记住 $x^{2}+y^{2}=r^{2}$ 对应的 x^2 + y^2 = r^2 形式。",
+          "formula": "x^{2}+y^{2}=r^{2}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-2-1",
+          "name": "上下标",
+          "latex": "x^{2}+y^{2}=r^{2}",
+          "plain": "x^2 + y^2 = r^2",
+          "usage": "在 上下标 题中使用；旧式写法 x^2 + y^2 = r^2。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查上下标，答案：圆心 (0, 0)，半径 r。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-2.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.148,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017602000
+    },
+    {
+      "id": "fixture-math-q-03",
+      "number": "1.3",
+      "page": 1,
+      "type": "选择题",
+      "original": "化简分式 (a+b)/(a-b)，并写出 LaTeX。 已有 LaTeX 写法：$\\frac{a}{b}$；旧式写法：\\frac{a}{b}。",
+      "options": [],
+      "answer": "\\frac{a+b}{a-b}",
+      "steps": [
+        {
+          "id": "fixture-step-3-1",
+          "title": "第 1 步 · 识别公式（$\\frac{a}{b}$）",
+          "explanation": "先把题目整理成标准形式：$\\frac{a}{b}$；旧式写法为 \\frac{a}{b}。"
+        },
+        {
+          "id": "fixture-step-3-2",
+          "title": "第 2 步 · 分式",
+          "explanation": "代入定义或定理化简，得到 \\frac{a+b}{a-b}。关键中间式：(a+b)/(a-b)。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-3-1",
+          "name": "分式基本公式",
+          "explanation": "记住 $\\frac{a}{b}$ 对应的 \\frac{a}{b} 形式。",
+          "formula": "\\frac{a}{b}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-3-1",
+          "name": "分式",
+          "latex": "\\frac{a}{b}",
+          "plain": "\\frac{a}{b}",
+          "usage": "在 分式 题中使用；旧式写法 (a+b)/(a-b)。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查分式，答案：\\frac{a+b}{a-b}。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-3.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.236,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": true,
+      "markType": "circle",
+      "selectionEvidence": "题号被圈出，题干完整",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017603000
+    },
+    {
+      "id": "fixture-math-q-04",
+      "number": "1.4",
+      "page": 1,
+      "type": "证明题",
+      "original": "判断函数 √(1+√(1+x)) 的定义域。 已有 LaTeX 写法：$\\sqrt{1+\\sqrt{1+x}}$；旧式写法：√(1+√(1+x))。",
+      "options": [
+        "A. $x = 4$",
+        "B. x = -4",
+        "C. x = 5 或 x = -5",
+        "D. 无解"
+      ],
+      "answer": "x ≥ -1",
+      "steps": [
+        {
+          "id": "fixture-step-4-1",
+          "title": "第 1 步 · 识别公式（$\\sqrt{1+\\sqrt{1+x}}$）",
+          "explanation": "先把题目整理成标准形式：$\\sqrt{1+\\sqrt{1+x}}$；旧式写法为 √(1+√(1+x))。"
+        },
+        {
+          "id": "fixture-step-4-2",
+          "title": "第 2 步 · 根号嵌套",
+          "explanation": "代入定义或定理化简，得到 x ≥ -1。关键中间式：sqrt(1+sqrt(1+x))。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-4-1",
+          "name": "根号嵌套基本公式",
+          "explanation": "记住 $\\sqrt{1+\\sqrt{1+x}}$ 对应的 √(1+√(1+x)) 形式。",
+          "formula": "\\sqrt{1+\\sqrt{1+x}}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-4-1",
+          "name": "根号嵌套",
+          "latex": "\\sqrt{1+\\sqrt{1+x}}",
+          "plain": "√(1+√(1+x))",
+          "usage": "在 根号嵌套 题中使用；旧式写法 sqrt(1+sqrt(1+x))。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查根号嵌套，答案：x ≥ -1。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-4.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.324,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017604000
+    },
+    {
+      "id": "fixture-math-q-05",
+      "number": "1.5",
+      "page": 1,
+      "type": "计算题",
+      "original": "解方程 x^2 + 2x + 1 = 0。 已有 LaTeX 写法：$x^{2}+2x+1=0$；旧式写法：x^2 + 2x + 1 = 0。",
+      "options": [
+        "A. 正确",
+        "B. 错误",
+        "C. 无法判断"
+      ],
+      "answer": "x = -1（二重根）",
+      "steps": [
+        {
+          "id": "fixture-step-5-1",
+          "title": "第 1 步 · 识别公式（$x^{2}+2x+1=0$）",
+          "explanation": "先把题目整理成标准形式：$x^{2}+2x+1=0$；旧式写法为 x^2 + 2x + 1 = 0。"
+        },
+        {
+          "id": "fixture-step-5-2",
+          "title": "第 2 步 · 一元二次方程",
+          "explanation": "代入定义或定理化简，得到 x = -1（二重根）。关键中间式：x^2 + 2x + 1 = 0。"
+        },
+        {
+          "id": "fixture-step-5-3",
+          "title": "第 3 步 · 检查",
+          "explanation": "检查符号与定义域，结果合理。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-5-1",
+          "name": "一元二次方程基本公式",
+          "explanation": "记住 $x^{2}+2x+1=0$ 对应的 x^2 + 2x + 1 = 0 形式。",
+          "formula": "x^{2}+2x+1=0"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-5-1",
+          "name": "一元二次方程",
+          "latex": "x^{2}+2x+1=0",
+          "plain": "x^2 + 2x + 1 = 0",
+          "usage": "在 一元二次方程 题中使用；旧式写法 x^2 + 2x + 1 = 0。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查一元二次方程，答案：x = -1（二重根）。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-1.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.412,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017605000
+    },
+    {
+      "id": "fixture-math-q-06",
+      "number": "1.6",
+      "page": 1,
+      "type": "解答题",
+      "original": "求多项式 3x^3 - 2x^2 + 5x - 7 的导数。 已有 LaTeX 写法：$3x^{3}-2x^{2}+5x-7$；旧式写法：3x^3 - 2x^2 + 5x - 7。",
+      "options": [],
+      "answer": "9x^2 - 4x + 5",
+      "steps": [
+        {
+          "id": "fixture-step-6-1",
+          "title": "第 1 步 · 识别公式（$3x^{3}-2x^{2}+5x-7$）",
+          "explanation": "先把题目整理成标准形式：$3x^{3}-2x^{2}+5x-7$；旧式写法为 3x^3 - 2x^2 + 5x - 7。"
+        },
+        {
+          "id": "fixture-step-6-2",
+          "title": "第 2 步 · 多项式",
+          "explanation": "代入定义或定理化简，得到 9x^2 - 4x + 5。关键中间式：3x^3-2x^2+5x-7。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-6-1",
+          "name": "多项式基本公式",
+          "explanation": "记住 $3x^{3}-2x^{2}+5x-7$ 对应的 3x^3 - 2x^2 + 5x - 7 形式。",
+          "formula": "3x^{3}-2x^{2}+5x-7"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-6-1",
+          "name": "多项式",
+          "latex": "3x^{3}-2x^{2}+5x-7",
+          "plain": "3x^3 - 2x^2 + 5x - 7",
+          "usage": "在 多项式 题中使用；旧式写法 3x^3-2x^2+5x-7。"
+        }
+      ],
+      "source": "答案出处：多项式 相关段落。",
+      "analysis": "本题考查多项式，答案：9x^2 - 4x + 5。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-2.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.5,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": true,
+      "markType": "circle",
+      "selectionEvidence": "题号被圈出，题干完整",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017606000,
+      "sourceQuote": "3x^3 - 2x^2 + 5x - 7"
+    },
+    {
+      "id": "fixture-math-q-07",
+      "number": "1.7",
+      "page": 1,
+      "type": "填空题",
+      "original": "解不等式 x^2 - 4x + 3 > 0。 已有 LaTeX 写法：$x^{2}-4x+3>0$；旧式写法：x^2 - 4x + 3 > 0。",
+      "options": [],
+      "answer": "x < 1 或 x > 3",
+      "steps": [
+        {
+          "id": "fixture-step-7-1",
+          "title": "第 1 步 · 识别公式（$x^{2}-4x+3>0$）",
+          "explanation": "先把题目整理成标准形式：$x^{2}-4x+3>0$；旧式写法为 x^2 - 4x + 3 > 0。"
+        },
+        {
+          "id": "fixture-step-7-2",
+          "title": "第 2 步 · 不等式",
+          "explanation": "代入定义或定理化简，得到 x < 1 或 x > 3。关键中间式：x^2 - 4x + 3 > 0。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-7-1",
+          "name": "不等式基本公式",
+          "explanation": "记住 $x^{2}-4x+3>0$ 对应的 x^2 - 4x + 3 > 0 形式。",
+          "formula": "x^{2}-4x+3>0"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-7-1",
+          "name": "不等式",
+          "latex": "x^{2}-4x+3>0",
+          "plain": "x^2 - 4x + 3 > 0",
+          "usage": "在 不等式 题中使用；旧式写法 x^2 - 4x + 3 > 0。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查不等式，答案：x < 1 或 x > 3。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-3.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.588,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "unverified",
+      "subjectKind": "stem",
+      "createdAt": 1765017607000,
+      "cropWarning": "自动校验未完全通过，已改用更大范围的截图，请核对原题"
+    },
+    {
+      "id": "fixture-math-q-08",
+      "number": "1.8",
+      "page": 1,
+      "type": "选择题",
+      "original": "解方程 ln(x) + e^x = 2（数值近似）。 已有 LaTeX 写法：$\\ln x+e^{x}=2$；旧式写法：ln(x) + e^x = 2。",
+      "options": [
+        "A. $x = 8$",
+        "B. x = -8",
+        "C. x = 9 或 x = -9",
+        "D. 无解"
+      ],
+      "answer": "x ≈ 0.44",
+      "steps": [
+        {
+          "id": "fixture-step-8-1",
+          "title": "第 1 步 · 识别公式（$\\ln x+e^{x}=2$）",
+          "explanation": "先把题目整理成标准形式：$\\ln x+e^{x}=2$；旧式写法为 ln(x) + e^x = 2。"
+        },
+        {
+          "id": "fixture-step-8-2",
+          "title": "第 2 步 · 指数与对数",
+          "explanation": "代入定义或定理化简，得到 x ≈ 0.44。关键中间式：ln(x) + e^x = 2。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-8-1",
+          "name": "指数与对数基本公式",
+          "explanation": "记住 $\\ln x+e^{x}=2$ 对应的 ln(x) + e^x = 2 形式。",
+          "formula": "\\ln x+e^{x}=2"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-8-1",
+          "name": "指数与对数",
+          "latex": "\\ln x+e^{x}=2",
+          "plain": "ln(x) + e^x = 2",
+          "usage": "在 指数与对数 题中使用；旧式写法 ln(x) + e^x = 2。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查指数与对数，答案：x ≈ 0.44。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-4.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.676,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017608000
+    },
+    {
+      "id": "fixture-math-q-09",
+      "number": "1.9",
+      "page": 1,
+      "type": "证明题",
+      "original": "化简 sin(x)/tan(x)。 已有 LaTeX 写法：$\\frac{\\sin x}{\\tan x}$；旧式写法：sin(x)/tan(x)。",
+      "options": [
+        "A. 正确",
+        "B. 错误",
+        "C. 无法判断"
+      ],
+      "answer": "cos x",
+      "steps": [
+        {
+          "id": "fixture-step-9-1",
+          "title": "第 1 步 · 识别公式（$\\frac{\\sin x}{\\tan x}$）",
+          "explanation": "先把题目整理成标准形式：$\\frac{\\sin x}{\\tan x}$；旧式写法为 sin(x)/tan(x)。"
+        },
+        {
+          "id": "fixture-step-9-2",
+          "title": "第 2 步 · 三角函数",
+          "explanation": "代入定义或定理化简，得到 cos x。关键中间式：sinx/tanx。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-9-1",
+          "name": "三角函数基本公式",
+          "explanation": "记住 $\\frac{\\sin x}{\\tan x}$ 对应的 sin(x)/tan(x) 形式。",
+          "formula": "\\frac{\\sin x}{\\tan x}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-9-1",
+          "name": "三角函数",
+          "latex": "\\frac{\\sin x}{\\tan x}",
+          "plain": "sin(x)/tan(x)",
+          "usage": "在 三角函数 题中使用；旧式写法 sinx/tanx。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查三角函数，答案：cos x。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-1.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.764,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": true,
+      "markType": "circle",
+      "selectionEvidence": "题号被圈出，题干完整",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017609000
+    },
+    {
+      "id": "fixture-math-q-10",
+      "number": "1.10",
+      "page": 1,
+      "type": "计算题",
+      "original": "求极限 lim(x→∞) (1+1/x)^(x+5)。 已有 LaTeX 写法：$\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}$；旧式写法：lim(x→∞) (1+1/x)^(x+5)。",
+      "options": [],
+      "answer": "e",
+      "steps": [
+        {
+          "id": "fixture-step-10-1",
+          "title": "第 1 步 · 识别公式（$\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}$）",
+          "explanation": "先把题目整理成标准形式：$\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}$；旧式写法为 lim(x→∞) (1+1/x)^(x+5)。"
+        },
+        {
+          "id": "fixture-step-10-2",
+          "title": "第 2 步 · 极限",
+          "explanation": "代入定义或定理化简，得到 e。关键中间式：lim(x->inf) (1+1/x)^(x+5)。"
+        },
+        {
+          "id": "fixture-step-10-3",
+          "title": "第 3 步 · 检查",
+          "explanation": "检查符号与定义域，结果合理。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-10-1",
+          "name": "极限基本公式",
+          "explanation": "记住 $\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}$ 对应的 lim(x→∞) (1+1/x)^(x+5) 形式。",
+          "formula": "\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-10-1",
+          "name": "极限",
+          "latex": "\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}",
+          "plain": "lim(x→∞) (1+1/x)^(x+5)",
+          "usage": "在 极限 题中使用；旧式写法 lim(x->inf) (1+1/x)^(x+5)。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查极限，答案：e。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-2.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.06,
+        0.852,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017610000
+    },
+    {
+      "id": "fixture-math-q-11",
+      "number": "1.11",
+      "page": 2,
+      "type": "解答题",
+      "original": "求 d/dx(x^2) 并解释几何意义。 已有 LaTeX 写法：$\\frac{d}{dx}(x^{2})$；旧式写法：d/dx(x^2)。",
+      "options": [],
+      "answer": "2x",
+      "steps": [
+        {
+          "id": "fixture-step-11-1",
+          "title": "第 1 步 · 识别公式（$\\frac{d}{dx}(x^{2})$）",
+          "explanation": "先把题目整理成标准形式：$\\frac{d}{dx}(x^{2})$；旧式写法为 d/dx(x^2)。"
+        },
+        {
+          "id": "fixture-step-11-2",
+          "title": "第 2 步 · 导数与微分",
+          "explanation": "代入定义或定理化简，得到 2x。关键中间式：d/dx(x^2)。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-11-1",
+          "name": "导数与微分基本公式",
+          "explanation": "记住 $\\frac{d}{dx}(x^{2})$ 对应的 d/dx(x^2) 形式。",
+          "formula": "\\frac{d}{dx}(x^{2})"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-11-1",
+          "name": "导数与微分",
+          "latex": "\\frac{d}{dx}(x^{2})",
+          "plain": "d/dx(x^2)",
+          "usage": "在 导数与微分 题中使用；旧式写法 d/dx(x^2)。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查导数与微分，答案：2x。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-3.jpg",
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.06,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017611000
+    },
+    {
+      "id": "fixture-math-q-12",
+      "number": "1.12",
+      "page": 2,
+      "type": "填空题",
+      "original": "计算定积分 ∫_0^1 x^2 dx，并写出不定积分 ∫f(x)dx。 已有 LaTeX 写法：$\\int_{0}^{1}x^{2}dx$；旧式写法：∫_0^1 x^2 dx。",
+      "options": [
+        "A. $x = 12$",
+        "B. x = -12",
+        "C. x = 13 或 x = -13",
+        "D. 无解"
+      ],
+      "answer": "1/3 + C",
+      "steps": [
+        {
+          "id": "fixture-step-12-1",
+          "title": "第 1 步 · 识别公式（$\\int_{0}^{1}x^{2}dx$）",
+          "explanation": "先把题目整理成标准形式：$\\int_{0}^{1}x^{2}dx$；旧式写法为 ∫_0^1 x^2 dx。"
+        },
+        {
+          "id": "fixture-step-12-2",
+          "title": "第 2 步 · 不定积分与定积分",
+          "explanation": "代入定义或定理化简，得到 1/3 + C。关键中间式：∫f(x)dx。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-12-1",
+          "name": "不定积分与定积分基本公式",
+          "explanation": "记住 $\\int_{0}^{1}x^{2}dx$ 对应的 ∫_0^1 x^2 dx 形式。",
+          "formula": "\\int_{0}^{1}x^{2}dx"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-12-1",
+          "name": "不定积分与定积分",
+          "latex": "\\int_{0}^{1}x^{2}dx",
+          "plain": "∫_0^1 x^2 dx",
+          "usage": "在 不定积分与定积分 题中使用；旧式写法 ∫f(x)dx。"
+        }
+      ],
+      "source": "答案出处：不定积分与定积分 相关段落。",
+      "analysis": "本题考查不定积分与定积分，答案：1/3 + C。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-4.jpg",
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.148,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": true,
+      "markType": "circle",
+      "selectionEvidence": "题号被圈出，题干完整",
+      "cropStatus": "verified",
+      "subjectKind": "stem",
+      "createdAt": 1765017612000,
+      "sourceQuote": "∫_0^1 x^2 dx"
+    },
+    {
+      "id": "fixture-math-q-13",
+      "number": "1.13",
+      "page": 2,
+      "type": "选择题",
+      "original": "求级数 ∑_{n=1}^{∞} 1/n^2 的和。 已有 LaTeX 写法：$\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$；旧式写法：∑_{n=1}^{∞} 1/n^2。",
+      "options": [
+        "A. 正确",
+        "B. 错误",
+        "C. 无法判断"
+      ],
+      "answer": "π^2/6",
+      "steps": [
+        {
+          "id": "fixture-step-13-1",
+          "title": "第 1 步 · 识别公式（$\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$）",
+          "explanation": "先把题目整理成标准形式：$\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$；旧式写法为 ∑_{n=1}^{∞} 1/n^2。"
+        },
+        {
+          "id": "fixture-step-13-2",
+          "title": "第 2 步 · 求和与连乘",
+          "explanation": "代入定义或定理化简，得到 π^2/6。关键中间式：∑(1/n^2)。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-13-1",
+          "name": "求和与连乘基本公式",
+          "explanation": "记住 $\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$ 对应的 ∑_{n=1}^{∞} 1/n^2 形式。",
+          "formula": "\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-13-1",
+          "name": "求和与连乘",
+          "latex": "\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}",
+          "plain": "∑_{n=1}^{∞} 1/n^2",
+          "usage": "在 求和与连乘 题中使用；旧式写法 ∑(1/n^2)。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查求和与连乘，答案：π^2/6。",
+      "image": null,
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.236,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "unverified",
+      "subjectKind": "stem",
+      "createdAt": 1765017613000
+    },
+    {
+      "id": "fixture-math-q-14",
+      "number": "1.14",
+      "page": 2,
+      "type": "证明题",
+      "original": "计算行列式 |1 2; 3 4|。 已有 LaTeX 写法：$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$；旧式写法：|1 2; 3 4|。",
+      "options": [],
+      "answer": "-2",
+      "steps": [
+        {
+          "id": "fixture-step-14-1",
+          "title": "第 1 步 · 识别公式（$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$）",
+          "explanation": "先把题目整理成标准形式：$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$；旧式写法为 |1 2; 3 4|。"
+        },
+        {
+          "id": "fixture-step-14-2",
+          "title": "第 2 步 · 矩阵与行列式",
+          "explanation": "代入定义或定理化简，得到 -2。关键中间式：|1 2; 3 4|。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-14-1",
+          "name": "矩阵与行列式基本公式",
+          "explanation": "记住 $\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$ 对应的 |1 2; 3 4| 形式。",
+          "formula": "\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-14-1",
+          "name": "矩阵与行列式",
+          "latex": "\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}",
+          "plain": "|1 2; 3 4|",
+          "usage": "在 矩阵与行列式 题中使用；旧式写法 |1 2; 3 4|。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查矩阵与行列式，答案：-2。",
+      "image": null,
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.324,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "unverified",
+      "subjectKind": "stem",
+      "createdAt": 1765017614000,
+      "cropWarning": "自动校验未完全通过，已改用更大范围的截图，请核对原题"
+    },
+    {
+      "id": "fixture-math-q-15",
+      "number": "1.15",
+      "page": 2,
+      "type": "计算题",
+      "original": "解方程组 x+y=2; x-y=0。 已有 LaTeX 写法：$\\begin{cases}x+y=2\\\\x-y=0\\end{cases}$；旧式写法：x+y=2; x-y=0。",
+      "options": [],
+      "answer": "x=1, y=1",
+      "steps": [
+        {
+          "id": "fixture-step-15-1",
+          "title": "第 1 步 · 识别公式（$\\begin{cases}x+y=2\\\\x-y=0\\end{cases}$）",
+          "explanation": "先把题目整理成标准形式：$\\begin{cases}x+y=2\\\\x-y=0\\end{cases}$；旧式写法为 x+y=2; x-y=0。"
+        },
+        {
+          "id": "fixture-step-15-2",
+          "title": "第 2 步 · 方程组",
+          "explanation": "代入定义或定理化简，得到 x=1, y=1。关键中间式：x+y=2; x-y=0。"
+        },
+        {
+          "id": "fixture-step-15-3",
+          "title": "第 3 步 · 检查",
+          "explanation": "回代检验：x+y=2; x-y=0 成立。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-15-1",
+          "name": "方程组基本公式",
+          "explanation": "记住 $\\begin{cases}x+y=2\\\\x-y=0\\end{cases}$ 对应的 x+y=2; x-y=0 形式。",
+          "formula": "\\begin{cases}x+y=2\\\\x-y=0\\end{cases}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-15-1",
+          "name": "方程组",
+          "latex": "\\begin{cases}x+y=2\\\\x-y=0\\end{cases}",
+          "plain": "x+y=2; x-y=0",
+          "usage": "在 方程组 题中使用；旧式写法 x+y=2; x-y=0。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查方程组，答案：x=1, y=1。",
+      "image": null,
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.412,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": true,
+      "markType": "circle",
+      "selectionEvidence": "题号被圈出，题干完整",
+      "cropStatus": "unverified",
+      "subjectKind": "stem",
+      "createdAt": 1765017615000
+    },
+    {
+      "id": "fixture-math-q-16",
+      "number": "1.16",
+      "page": 2,
+      "type": "解答题",
+      "original": "讨论分段函数 f(x)={x^2 (x≥0); -x (x<0)} 的连续性。 已有 LaTeX 写法：$f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}$；旧式写法：f(x)={x^2 (x≥0); -x (x<0)}。",
+      "options": [
+        "A. $x = 16$",
+        "B. x = -16",
+        "C. x = 17 或 x = -17",
+        "D. 无解"
+      ],
+      "answer": "在 x=0 处连续",
+      "steps": [
+        {
+          "id": "fixture-step-16-1",
+          "title": "第 1 步 · 识别公式（$f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}$）",
+          "explanation": "先把题目整理成标准形式：$f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}$；旧式写法为 f(x)={x^2 (x≥0); -x (x<0)}。"
+        },
+        {
+          "id": "fixture-step-16-2",
+          "title": "第 2 步 · 分段函数",
+          "explanation": "代入定义或定理化简，得到 在 x=0 处连续。关键中间式：f(x)={x^2, x>=0; -x, x<0}。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-16-1",
+          "name": "分段函数基本公式",
+          "explanation": "记住 $f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}$ 对应的 f(x)={x^2 (x≥0); -x (x<0)} 形式。",
+          "formula": "f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-16-1",
+          "name": "分段函数",
+          "latex": "f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}",
+          "plain": "f(x)={x^2 (x≥0); -x (x<0)}",
+          "usage": "在 分段函数 题中使用；旧式写法 f(x)={x^2, x>=0; -x, x<0}。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查分段函数，答案：在 x=0 处连续。",
+      "image": null,
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.5,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "unverified",
+      "subjectKind": "stem",
+      "createdAt": 1765017616000
+    },
+    {
+      "id": "fixture-math-q-17",
+      "number": "1.17",
+      "page": 2,
+      "type": "填空题",
+      "original": "证明 a^2 - b^2 = (a-b)(a+b)，并写出完整推导。 已有 LaTeX 写法：$a^{2}-b^{2}=(a-b)(a+b)$；旧式写法：a^2 - b^2 = (a-b)(a+b)。",
+      "options": [
+        "A. 正确",
+        "B. 错误",
+        "C. 无法判断"
+      ],
+      "answer": "展开右边即得",
+      "steps": [
+        {
+          "id": "fixture-step-17-1",
+          "title": "第 1 步 · 识别公式（$a^{2}-b^{2}=(a-b)(a+b)$）",
+          "explanation": "先把题目整理成标准形式：$a^{2}-b^{2}=(a-b)(a+b)$；旧式写法为 a^2 - b^2 = (a-b)(a+b)。"
+        },
+        {
+          "id": "fixture-step-17-2",
+          "title": "第 2 步 · 多行推导",
+          "explanation": "代入定义或定理化简，得到 展开右边即得。关键中间式：a^2-b^2=(a-b)(a+b)。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-17-1",
+          "name": "多行推导基本公式",
+          "explanation": "记住 $a^{2}-b^{2}=(a-b)(a+b)$ 对应的 a^2 - b^2 = (a-b)(a+b) 形式。",
+          "formula": "a^{2}-b^{2}=(a-b)(a+b)"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-17-1",
+          "name": "多行推导",
+          "latex": "a^{2}-b^{2}=(a-b)(a+b)",
+          "plain": "a^2 - b^2 = (a-b)(a+b)",
+          "usage": "在 多行推导 题中使用；旧式写法 a^2-b^2=(a-b)(a+b)。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查多行推导，答案：展开右边即得。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-missing-17.jpg",
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.588,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "repaired",
+      "subjectKind": "stem",
+      "createdAt": 1765017617000
+    },
+    {
+      "id": "fixture-math-q-18",
+      "number": "1.18",
+      "page": 2,
+      "type": "选择题",
+      "original": "已知 α + β = π/2，求 sin(α+β)。 已有 LaTeX 写法：$\\alpha+\\beta=\\frac{\\pi}{2}$；旧式写法：α + β = π/2。",
+      "options": [],
+      "answer": "1",
+      "steps": [
+        {
+          "id": "fixture-step-18-1",
+          "title": "第 1 步 · 识别公式（$\\alpha+\\beta=\\frac{\\pi}{2}$）",
+          "explanation": "先把题目整理成标准形式：$\\alpha+\\beta=\\frac{\\pi}{2}$；旧式写法为 α + β = π/2。"
+        },
+        {
+          "id": "fixture-step-18-2",
+          "title": "第 2 步 · 希腊字母",
+          "explanation": "代入定义或定理化简，得到 1。关键中间式：α + β = π/2。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-18-1",
+          "name": "希腊字母基本公式",
+          "explanation": "记住 $\\alpha+\\beta=\\frac{\\pi}{2}$ 对应的 α + β = π/2 形式。",
+          "formula": "\\alpha+\\beta=\\frac{\\pi}{2}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-18-1",
+          "name": "希腊字母",
+          "latex": "\\alpha+\\beta=\\frac{\\pi}{2}",
+          "plain": "α + β = π/2",
+          "usage": "在 希腊字母 题中使用；旧式写法 α + β = π/2。"
+        }
+      ],
+      "source": "答案出处：希腊字母 相关段落。",
+      "analysis": "本题考查希腊字母，答案：1。",
+      "image": "03-数据/notebooks/fixture-math/images/crop-missing-18.jpg",
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.676,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": true,
+      "markType": "circle",
+      "selectionEvidence": "题号被圈出，题干完整",
+      "cropStatus": "repaired",
+      "subjectKind": "stem",
+      "createdAt": 1765017618000,
+      "sourceQuote": "α + β = π/2"
+    },
+    {
+      "id": "fixture-math-q-19",
+      "number": "1.19",
+      "page": 2,
+      "type": "证明题",
+      "original": "设 f(x)=x^2，find f'(x) and determine monotonicity。 已有 LaTeX 写法：$f(x)=x^{2}$；旧式写法：f'(x) = 2x。",
+      "options": [],
+      "answer": "f'(x) = 2x，在 R 上单调递增",
+      "steps": [
+        {
+          "id": "fixture-step-19-1",
+          "title": "第 1 步 · 识别公式（$f(x)=x^{2}$）",
+          "explanation": "先把题目整理成标准形式：$f(x)=x^{2}$；旧式写法为 f'(x) = 2x。"
+        },
+        {
+          "id": "fixture-step-19-2",
+          "title": "第 2 步 · 中英混排",
+          "explanation": "代入定义或定理化简，得到 f'(x) = 2x，在 R 上单调递增。关键中间式：f'(x)=2x。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-19-1",
+          "name": "中英混排基本公式",
+          "explanation": "记住 $f(x)=x^{2}$ 对应的 f'(x) = 2x 形式。",
+          "formula": "f(x)=x^{2}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-19-1",
+          "name": "中英混排",
+          "latex": "f(x)=x^{2}",
+          "plain": "f'(x) = 2x",
+          "usage": "在 中英混排 题中使用；旧式写法 f'(x)=2x。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查中英混排，答案：f'(x) = 2x，在 R 上单调递增。",
+      "image": null,
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.764,
+        0.88,
+        0.082
+      ],
+      "confidence": "high",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "repaired",
+      "subjectKind": "stem",
+      "createdAt": 1765017619000
+    },
+    {
+      "id": "fixture-math-q-20",
+      "number": "1.20",
+      "page": 2,
+      "type": "计算题",
+      "original": "填写表格：把 |a b; c d| 的每个元素填入下表。 已有 LaTeX 写法：$\\begin{array}{cc}a&b\\\\c&d\\end{array}$；旧式写法：|a b; c d|。",
+      "options": [
+        "A. $x = 20$",
+        "B. x = -20",
+        "C. x = 21 或 x = -21",
+        "D. 无解"
+      ],
+      "answer": "见表格",
+      "steps": [
+        {
+          "id": "fixture-step-20-1",
+          "title": "第 1 步 · 识别公式（$\\begin{array}{cc}a&b\\\\c&d\\end{array}$）",
+          "explanation": "先把题目整理成标准形式：$\\begin{array}{cc}a&b\\\\c&d\\end{array}$；旧式写法为 |a b; c d|。"
+        },
+        {
+          "id": "fixture-step-20-2",
+          "title": "第 2 步 · 表格公式",
+          "explanation": "代入定义或定理化简，得到 见表格。关键中间式：|a b; c d|。"
+        },
+        {
+          "id": "fixture-step-20-3",
+          "title": "第 3 步 · 检查",
+          "explanation": "检查符号与定义域，结果合理。"
+        }
+      ],
+      "knowledgePoints": [
+        {
+          "id": "fixture-kp-20-1",
+          "name": "表格公式基本公式",
+          "explanation": "记住 $\\begin{array}{cc}a&b\\\\c&d\\end{array}$ 对应的 |a b; c d| 形式。",
+          "formula": "\\begin{array}{cc}a&b\\\\c&d\\end{array}"
+        }
+      ],
+      "formulas": [
+        {
+          "id": "fixture-formula-20-1",
+          "name": "表格公式",
+          "latex": "\\begin{array}{cc}a&b\\\\c&d\\end{array}",
+          "plain": "|a b; c d|",
+          "usage": "在 表格公式 题中使用；旧式写法 |a b; c d|。"
+        }
+      ],
+      "source": "",
+      "analysis": "本题考查表格公式，答案：见表格。",
+      "image": null,
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.06,
+        0.852,
+        0.88,
+        0.082
+      ],
+      "confidence": "medium",
+      "selectedByMark": false,
+      "markType": "none",
+      "selectionEvidence": "",
+      "cropStatus": "repaired",
+      "subjectKind": "stem",
+      "createdAt": 1765017620000
+    }
+  ],
+  "highlights": [
+    {
+      "id": "fixture-highlight-1",
+      "text": "导数定义式 f'(x) = lim(Δx→0) [f(x+Δx)-f(x)] / Δx",
+      "note": "重点记忆",
+      "page": 1,
+      "book": "微积分练习册",
+      "image": "03-数据/notebooks/fixture-math/images/crop-1.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.08,
+        0.12,
+        0.84,
+        0.1
+      ],
+      "createdAt": 1765017620000
+    },
+    {
+      "id": "fixture-highlight-2",
+      "text": "积分中值定理：存在 ξ ∈ [a, b]，使 ∫_a^b f(x)dx = f(ξ)(b-a)",
+      "note": "结合定积分复习",
+      "page": 2,
+      "book": "微积分练习册",
+      "image": null,
+      "sourceImageId": "fixture-math-img-2",
+      "bbox": [
+        0.08,
+        0.3,
+        0.84,
+        0.1
+      ],
+      "createdAt": 1765017621000
+    },
+    {
+      "id": "fixture-highlight-3",
+      "text": "∑_{n=1}^{∞} 1/n^2 = π^2/6",
+      "note": "级数求和结论",
+      "page": 1,
+      "book": "微积分练习册",
+      "image": "03-数据/notebooks/fixture-math/images/crop-3.jpg",
+      "sourceImageId": "fixture-math-img-1",
+      "bbox": [
+        0.08,
+        0.5,
+        0.84,
+        0.1
+      ],
+      "createdAt": 1765017622000
+    }
+  ],
+  "mindmap": {
+    "id": "fixture-mm-root",
+    "title": "微积分",
+    "children": [
+      {
+        "id": "fixture-mm-1",
+        "title": "极限",
+        "children": []
+      },
+      {
+        "id": "fixture-mm-2",
+        "title": "导数",
+        "children": []
+      },
+      {
+        "id": "fixture-mm-3",
+        "title": "积分",
+        "children": []
+      }
+    ]
+  },
+  "mindmapAt": 1765017630000,
+  "scope": null,
+  "_fixture": {
+    "purpose": "Word 公式导出 / wrapBareMath / plainMathToLatex 基线；20 类公式，字段同时包含 $...$ LaTeX 与旧式纯文本公式",
+    "formulaClasses": [
+      "arithmetic",
+      "superscript",
+      "fraction",
+      "nested_sqrt",
+      "quadratic",
+      "polynomial",
+      "inequality",
+      "exp_log",
+      "trig",
+      "limit",
+      "derivative",
+      "integral",
+      "series",
+      "matrix_det",
+      "equation_system",
+      "piecewise",
+      "multi_line",
+      "greek",
+      "mixed_cn_en",
+      "table_formula"
+    ],
+    "dataRoot": "tests/fixtures/data",
+    "imagePathsRelativeTo": "tests/fixtures/data",
+    "imageRefs": {
+      "questionsWithImage": 12,
+      "questionsWithoutImage": 4,
+      "questionsWithMissingImage": 2,
+      "questionsWithoutImageButPageFallback": 2,
+      "highlightsWithImage": 2
+    }
+  }
+}

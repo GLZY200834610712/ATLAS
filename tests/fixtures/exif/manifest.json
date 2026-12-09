@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-07T17:08:59+08:00",
+  "generator": "scripts/make-fixtures.py",
+  "note": "每个 tag 一张 JPEG，画面为明显的“上方向”F + 四角不同颜色。EXIF 语义见各条之 displayRotationClockwise（标准 EXIF 规范）。",
+  "entries": [
+    {
+      "file": "exif/exif-orientation-01.jpg",
+      "exifOrientation": 1,
+      "description": "正常（无变换）",
+      "mirror": false,
+      "displayRotationClockwise": 0,
+      "width": 360,
+      "height": 270
+    },
+    {
+      "file": "exif/exif-orientation-02.jpg",
+      "exifOrientation": 2,
+      "description": "水平镜像",
+      "mirror": true,
+      "displayRotationClockwise": 0,
+      "width": 360,
+      "height": 270
+    },
+    {
+      "file": "exif/exif-orientation-03.jpg",
+      "exifOrientation": 3,
+      "description": "旋转 180°",
+      "mirror": false,
+      "displayRotationClockwise": 180,
+      "width": 360,
+      "height": 270
+    },
+    {
+      "file": "exif/exif-orientation-04.jpg",
+      "exifOrientation": 4,
+      "description": "垂直镜像",
+      "mirror": true,
+      "displayRotationClockwise": 180,
+      "width": 360,
+      "height": 270
+    },
+    {
+      "file": "exif/exif-orientation-05.jpg",
+      "exifOrientation": 5,
+      "description": "镜像后顺时针 90°",
+      "mirror": true,
+      "displayRotationClockwise": 90,
+      "width": 360,
+      "height": 270
+    },
+    {
+      "file": "exif/exif-orientation-06.jpg",
+      "exifOrientation": 6,
+      "description": "顺时针 90°（常见手机竖拍）",
+      "mirror": false,
+      "displayRotationClockwise": 90,
+      "width": 360,
+      "height": 270
+    },
+    {
+      "file": "exif/exif-orientation-07.jpg",
+      "exifOrientation": 7,
+      "description": "镜像后顺时针 270°",
+      "mirror": true,
+      "displayRotationClockwise": 270,
+      "width": 360,
+      "height": 270
+    },
+    {
+      "file": "exif/exif-orientation-08.jpg",
+      "exifOrientation": 8,
+      "description": "顺时针 270°",
+      "mirror": false,
+      "displayRotationClockwise": 270,
+      "width": 360,
+      "height": 270
+    }
+  ],
+  "extras": [
+    {
+      "file": "exif/exif-no-orientation.jpg",
+      "exifOrientation": null,
+      "description": "没有 Orientation tag，应解析为 null"
+    },
+    {
+      "file": "exif/exif-invalid-tag.jpg",
+      "exifOrientation": 99,
+      "description": "非法 tag=99，应解析为 null 或按 1 处理（不得抛错）"
+    },
+    {
+      "file": "exif/exif-truncated.jpg",
+      "exifOrientation": null,
+      "description": "截断的 JPEG（680 字节），解析必须返回 null 且不抛错"
+    }
+  ]
+}

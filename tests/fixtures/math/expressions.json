@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-07T17:08:59+08:00",
+  "generator": "scripts/make-fixtures.py",
+  "note": "基线输入集：用于 tests/baseline.test.ts 对 wrapBareMath / plainMathToLatex 做快照；表达式中已包含 $...$ 的与旧式纯文本两种形态。",
+  "expressions": [
+    {
+      "id": "bare-arithmetic",
+      "category": "bare-plain",
+      "input": "12 + 3 × 4 = 24"
+    },
+    {
+      "id": "delimited-arithmetic",
+      "category": "delimited-latex",
+      "input": "$12+3\\times 4=24$"
+    },
+    {
+      "id": "bare-superscript",
+      "category": "bare-plain",
+      "input": "x^2 + y^2 = r^2"
+    },
+    {
+      "id": "delimited-superscript",
+      "category": "delimited-latex",
+      "input": "$x^{2}+y^{2}=r^{2}$"
+    },
+    {
+      "id": "bare-fraction",
+      "category": "bare-plain",
+      "input": "\\frac{a}{b}"
+    },
+    {
+      "id": "delimited-fraction",
+      "category": "delimited-latex",
+      "input": "$\\frac{a}{b}$"
+    },
+    {
+      "id": "bare-nested_sqrt",
+      "category": "bare-plain",
+      "input": "√(1+√(1+x))"
+    },
+    {
+      "id": "delimited-nested_sqrt",
+      "category": "delimited-latex",
+      "input": "$\\sqrt{1+\\sqrt{1+x}}$"
+    },
+    {
+      "id": "bare-quadratic",
+      "category": "bare-plain",
+      "input": "x^2 + 2x + 1 = 0"
+    },
+    {
+      "id": "delimited-quadratic",
+      "category": "delimited-latex",
+      "input": "$x^{2}+2x+1=0$"
+    },
+    {
+      "id": "bare-polynomial",
+      "category": "bare-plain",
+      "input": "3x^3 - 2x^2 + 5x - 7"
+    },
+    {
+      "id": "delimited-polynomial",
+      "category": "delimited-latex",
+      "input": "$3x^{3}-2x^{2}+5x-7$"
+    },
+    {
+      "id": "bare-inequality",
+      "category": "bare-plain",
+      "input": "x^2 - 4x + 3 > 0"
+    },
+    {
+      "id": "delimited-inequality",
+      "category": "delimited-latex",
+      "input": "$x^{2}-4x+3>0$"
+    },
+    {
+      "id": "bare-exp_log",
+      "category": "bare-plain",
+      "input": "ln(x) + e^x = 2"
+    },
+    {
+      "id": "delimited-exp_log",
+      "category": "delimited-latex",
+      "input": "$\\ln x+e^{x}=2$"
+    },
+    {
+      "id": "bare-trig",
+      "category": "bare-plain",
+      "input": "sin(x)/tan(x)"
+    },
+    {
+      "id": "delimited-trig",
+      "category": "delimited-latex",
+      "input": "$\\frac{\\sin x}{\\tan x}$"
+    },
+    {
+      "id": "bare-limit",
+      "category": "bare-plain",
+      "input": "lim(x→∞) (1+1/x)^(x+5)"
+    },
+    {
+      "id": "delimited-limit",
+      "category": "delimited-latex",
+      "input": "$\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}$"
+    },
+    {
+      "id": "bare-derivative",
+      "category": "bare-plain",
+      "input": "d/dx(x^2)"
+    },
+    {
+      "id": "delimited-derivative",
+      "category": "delimited-latex",
+      "input": "$\\frac{d}{dx}(x^{2})$"
+    },
+    {
+      "id": "bare-integral",
+      "category": "bare-plain",
+      "input": "∫_0^1 x^2 dx"
+    },
+    {
+      "id": "delimited-integral",
+      "category": "delimited-latex",
+      "input": "$\\int_{0}^{1}x^{2}dx$"
+    },
+    {
+      "id": "bare-series",
+      "category": "bare-plain",
+      "input": "∑_{n=1}^{∞} 1/n^2"
+    },
+    {
+      "id": "delimited-series",
+      "category": "delimited-latex",
+      "input": "$\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$"
+    },
+    {
+      "id": "bare-matrix_det",
+      "category": "bare-plain",
+      "input": "|1 2; 3 4|"
+    },
+    {
+      "id": "delimited-matrix_det",
+      "category": "delimited-latex",
+      "input": "$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$"
+    },
+    {
+      "id": "bare-equation_system",
+      "category": "bare-plain",
+      "input": "x+y=2; x-y=0"
+    },
+    {
+      "id": "delimited-equation_system",
+      "category": "delimited-latex",
+      "input": "$\\begin{cases}x+y=2\\\\x-y=0\\end{cases}$"
+    },
+    {
+      "id": "bare-piecewise",
+      "category": "bare-plain",
+      "input": "f(x)={x^2 (x≥0); -x (x<0)}"
+    },
+    {
+      "id": "delimited-piecewise",
+      "category": "delimited-latex",
+      "input": "$f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}$"
+    },
+    {
+      "id": "bare-multi_line",
+      "category": "bare-plain",
+      "input": "a^2 - b^2 = (a-b)(a+b)"
+    },
+    {
+      "id": "delimited-multi_line",
+      "category": "delimited-latex",
+      "input": "$a^{2}-b^{2}=(a-b)(a+b)$"
+    },
+    {
+      "id": "bare-greek",
+      "category": "bare-plain",
+      "input": "α + β = π/2"
+    },
+    {
+      "id": "delimited-greek",
+      "category": "delimited-latex",
+      "input": "$\\alpha+\\beta=\\frac{\\pi}{2}$"
+    },
+    {
+      "id": "bare-mixed_cn_en",
+      "category": "bare-plain",
+      "input": "f'(x) = 2x"
+    },
+    {
+      "id": "delimited-mixed_cn_en",
+      "category": "delimited-latex",
+      "input": "$f(x)=x^{2}$"
+    },
+    {
+      "id": "bare-table_formula",
+      "category": "bare-plain",
+      "input": "|a b; c d|"
+    },
+    {
+      "id": "delimited-table_formula",
+      "category": "delimited-latex",
+      "input": "$\\begin{array}{cc}a&b\\\\c&d\\end{array}$"
+    },
+    {
+      "id": "cn-sentence-quadratic",
+      "category": "cn-mixed",
+      "input": "已知 x^2 + 2x + 1 = 0，求 x 的值。"
+    },
+    {
+      "id": "cn-sentence-limit",
+      "category": "cn-mixed",
+      "input": "求极限 lim(x→∞) (1+1/x)^x 的值。"
+    },
+    {
+      "id": "cn-sentence-integral",
+      "category": "cn-mixed",
+      "input": "计算定积分 ∫_0^1 x^2 dx 并写出结果。"
+    },
+    {
+      "id": "cn-sentence-sqrt",
+      "category": "cn-mixed",
+      "input": "化简 √(1+√(1+x)) 并讨论定义域。"
+    },
+    {
+      "id": "cn-sentence-derivative",
+      "category": "cn-mixed",
+      "input": "求 d/dx(x^2) 并解释几何意义。"
+    },
+    {
+      "id": "cn-mixed-delta",
+      "category": "cn-mixed",
+      "input": "当 Δx→0 时，[f(x+Δx)-f(x)]/Δx 的极限是 f'(x)。"
+    },
+    {
+      "id": "already-wrapped",
+      "category": "idempotent",
+      "input": "已知 $x^{2}+2x+1=0$，求 $x$。"
+    },
+    {
+      "id": "english-sentence",
+      "category": "non-math",
+      "input": "The quick brown fox jumps over the lazy dog."
+    },
+    {
+      "id": "english-math-words",
+      "category": "non-math",
+      "input": "Find the derivative of the function f(x)."
+    },
+    {
+      "id": "date",
+      "category": "non-math",
+      "input": "2026-12-07"
+    },
+    {
+      "id": "version",
+      "category": "non-math",
+      "input": "v1.4.0"
+    },
+    {
+      "id": "phone",
+      "category": "non-math",
+      "input": "13800138000"
+    },
+    {
+      "id": "url",
+      "category": "non-math",
+      "input": "https://example.com/path?q=1"
+    },
+    {
+      "id": "chinese-only",
+      "category": "non-math",
+      "input": "这是一段普通的中文笔记文字。"
+    },
+    {
+      "id": "mixed-cn-en",
+      "category": "cn-mixed",
+      "input": "设 f(x)=x^2，find f'(x) and determine monotonicity。"
+    },
+    {
+      "id": "table-formula",
+      "category": "bare-plain",
+      "input": "|1 2; 3 4|"
+    },
+    {
+      "id": "matrix-latex",
+      "category": "bare-plain",
+      "input": "\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}"
+    },
+    {
+      "id": "unicode-symbols",
+      "category": "bare-plain",
+      "input": "α + β = π/2，且 x ≤ 1、y ≥ 0。"
+    },
+    {
+      "id": "equality-chain",
+      "category": "bare-plain",
+      "input": "a^2 - b^2 = (a-b)(a+b) = a^2 - ab + ab - b^2"
+    },
+    {
+      "id": "percent",
+      "category": "bare-plain",
+      "input": "增长率为 12.5%"
+    },
+    {
+      "id": "formula-with-unit",
+      "category": "bare-plain",
+      "input": "x = 3 cm"
+    },
+    {
+      "id": "parenthesized-option",
+      "category": "bare-plain",
+      "input": "(1) 12 + 3 × 4"
+    },
+    {
+      "id": "lim-homework",
+      "category": "bare-plain",
+      "input": "lim(x→∞) (1+1/x)^(x+5)"
+    },
+    {
+      "id": "integral-indefinite",
+      "category": "bare-plain",
+      "input": "∫f(x)dx"
+    },
+    {
+      "id": "sum",
+      "category": "bare-plain",
+      "input": "∑_{n=1}^{∞} 1/n^2"
+    },
+    {
+      "id": "sqrt",
+      "category": "bare-plain",
+      "input": "sqrt(x)"
+    },
+    {
+      "id": "frac",
+      "category": "bare-plain",
+      "input": "\\frac{a}{b}"
+    },
+    {
+      "id": "quadratic-equation",
+      "category": "bare-plain",
+      "input": "x^2 + 2x + 1 = 0"
+    },
+    {
+      "id": "log",
+      "category": "bare-plain",
+      "input": "ln(x) + e^x = 2"
+    },
+    {
+      "id": "trig",
+      "category": "bare-plain",
+      "input": "sinx/tanx"
+    },
+    {
+      "id": "piecewise",
+      "category": "bare-plain",
+      "input": "f(x)={x^2 (x≥0); -x (x<0)}"
+    },
+    {
+      "id": "greek-eq",
+      "category": "bare-plain",
+      "input": "α + β = π/2"
+    }
+  ]
+}

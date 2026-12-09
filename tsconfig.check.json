@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@shared/*": ["./shared/*"],
+      "@/*": ["./src/*"]
+    },
+    "types": ["node", "vite/client"],
+    "noEmit": true
+  },
+  "include": ["src", "shared", "electron"]
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>ATLAS</title>
+    <link rel="preload" as="image" href="/src/assets/atlas-icon-256.png" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #f3f3f5;
+        overflow: hidden;
+      }
+      body.dark {
+        background: #0a0a0c;
+      }
+      #root {
+        height: 100%;
+      }
+      .boot-screen {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(120% 90% at 20% 0%, rgba(120, 145, 255, 0.18), transparent 60%),
+          radial-gradient(100% 80% at 90% 20%, rgba(255, 170, 120, 0.12), transparent 55%),
+          #f3f3f5;
+      }
+      body.dark .boot-screen {
+        background:
+          radial-gradient(120% 90% at 20% 0%, rgba(90, 110, 255, 0.22), transparent 60%),
+          radial-gradient(100% 80% at 90% 20%, rgba(255, 150, 90, 0.1), transparent 55%),
+          #0a0a0c;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-screen"></div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

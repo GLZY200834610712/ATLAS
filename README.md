@@ -1,0 +1,68 @@
+﻿# ATLAS
+
+> 记录所见，构建所知。
+
+ATLAS 是一个本地优先的 Windows 学习工具：把教材、练习册、试卷和手写笔记的照片，整理成可检索的结构化笔记、题目解析、思维导图与 Word 学习报告。
+
+![ATLAS](docs/screenshots/brand-splash.png)
+
+## 功能
+
+- **拍照即笔记**：导入照片，识别笔记精要、题目、答案、公式与画书摘录
+- **题目识别码**：每道题生成稳定的 `ATL-XXXXXXXXXXXX`，可在软件内反查原图、题目、公式、截图与时间
+- **截图恢复**：定位校验、人工确认、人工框选、重新获取原题截图
+- **Word 报告**：品牌化封面、页眉页脚、楷体加粗正文、双列元数据与真实报告页数
+- **公式**：Word 原生 OMML；多段混合公式自动拆分修复
+- **学习校准**：根据人工纠正的截图框，学习偏移并应用到后续识别
+- **思维导图**：从笔记内容生成可编辑思维导图，导出 PNG/SVG
+- **任务中心与调度**：API 并发/重试/断点恢复、任务进度卡片、开屏与全局状态
+- **开源品牌资源**：`assets/brand/` 提供 SVG/PNG 资源与同一母版的开屏素材
+
+## 技术栈
+
+- Electron 38 + React 19 + TypeScript
+- Vite（渲染层）+ esbuild（主进程）
+- `docx`（Word 导出）、`katex`（公式渲染）
+- 无云端账号体系；API Key 使用 Electron `safeStorage` 本机保存
+
+## 开发
+
+```bash
+pnpm install
+pnpm dev:web      # 渲染层开发服务
+pnpm start        # 启动 Electron（使用本地构建）
+pnpm build        # 构建渲染层与主进程
+node scripts/test-all.mjs   # 运行测试
+```
+
+主进程构建产物在 `build/`，渲染层在 `dist/`；两者都是生成目录，不提交到 Git。
+
+### 打包
+
+打包脚本默认指向作者本机的 `E:\ATLAS` 路径和本地 Electron 缓存，建议按环境修改：
+
+- `scripts/package-app.mjs` 中的输出目录、Electron 版本/缓存目录
+- `scripts/build-electron.mjs`、`scripts/run-electron.mjs`
+
+## 目录
+
+```text
+electron/        Electron 主进程、IPC、Word 导出、识别/截图/校准
+shared/          前后端共享类型、IPC 协议、数学与层级工具
+src/             React 渲染层（页面、组件、状态、样式）
+assets/          应用图标与品牌资源
+tests/           单元/集成测试与 fixture
+scripts/         构建、打包、验收/冒烟脚本
+assets/brand/    品牌母版与导出资源
+```
+
+## 数据与隐私
+
+- 本仓库**不包含**用户的 `03-数据` 笔记目录、识别照片、API Key、日志或本地学习数据；
+- API Key 只保存在本机安全存储中；
+- 测试 fixture 使用示例/测试页面，不包含用户笔记；
+- 仓库中的截图仅展示界面与品牌效果。
+
+## License
+
+MIT，见 [LICENSE](LICENSE)。

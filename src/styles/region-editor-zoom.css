@@ -1,0 +1,141 @@
+/* ==========================================================================
+   框选编辑器 · 缩放 / 平移（v1.6）
+   只由 src/components/RegionEditor.tsx 引入；类名统一使用 region-zoom-* 前缀，
+   不改 src/styles/index.css，避免与并行改动冲突。
+   ========================================================================== */
+
+/* 舞台作为缩放视口：裁掉放大/平移后溢出的画布，避免出现滚动条。 */
+.region-editor__stage.region-zoom-stage {
+  overflow: hidden;
+}
+
+/* 画布本身承载 translate + scale；指针坐标仍按画布 rect 归一化，因此必须
+   保持 transform-origin 在画布中心，锚点与平移限位都按这个基准计算。 */
+.region-canvas.region-zoom-canvas {
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+
+.region-canvas.region-zoom-canvas.is-hand {
+  cursor: grab;
+}
+
+/* 空格临时平移时框仍可点击（只改变光标提示），框与手柄也显示抓手。 */
+.region-canvas.region-zoom-canvas.is-hand .region-box,
+.region-canvas.region-zoom-canvas.is-hand .region-box__handle {
+  cursor: grab;
+}
+
+.region-canvas.region-zoom-canvas.is-panning {
+  cursor: grabbing;
+}
+
+.region-canvas.region-zoom-canvas.is-panning .region-box,
+.region-canvas.region-zoom-canvas.is-panning .region-box__handle {
+  cursor: grabbing;
+}
+
+.region-editor__stage.region-zoom-stage.is-panning {
+  cursor: grabbing;
+}
+
+/* 缩放 / 平移工具栏（图片上方） */
+.region-zoom-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 5px 8px;
+  border-radius: 11px;
+  border: 1px solid var(--hairline);
+  background: var(--track-2);
+}
+
+.region-zoom-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.region-zoom-toolbar__divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: var(--hairline);
+}
+
+.region-zoom-toolbar__value {
+  min-width: 46px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.region-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.region-zoom-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.region-zoom-btn:hover:not(:disabled) {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.region-zoom-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.region-zoom-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.region-zoom-btn.is-active {
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  background: var(--panel-strong);
+  color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.region-zoom-toolbar__hint {
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 10px;
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .region-zoom-toolbar__hint {
+    display: none;
+  }
+}

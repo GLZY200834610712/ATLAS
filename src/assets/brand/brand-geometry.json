@@ -1,0 +1,56 @@
+{
+  "source": "atlas-logo-source.png",
+  "full": {
+    "w": 908,
+    "h": 436
+  },
+  "mark": {
+    "w": 642,
+    "h": 280,
+    "x": 137,
+    "y": 0
+  },
+  "word": {
+    "w": 907,
+    "h": 108,
+    "x": 0,
+    "y": 328
+  },
+  "letters": [
+    {
+      "file": "splash-letter-1.png",
+      "x": 0,
+      "y": 328,
+      "w": 186,
+      "h": 108
+    },
+    {
+      "file": "splash-letter-2.png",
+      "x": 202,
+      "y": 328,
+      "w": 132,
+      "h": 108
+    },
+    {
+      "file": "splash-letter-3.png",
+      "x": 392,
+      "y": 328,
+      "w": 122,
+      "h": 108
+    },
+    {
+      "file": "splash-letter-4.png",
+      "x": 550,
+      "y": 328,
+      "w": 184,
+      "h": 108
+    },
+    {
+      "file": "splash-letter-5.png",
+      "x": 769,
+      "y": 328,
+      "w": 138,
+      "h": 108
+    }
+  ]
+}

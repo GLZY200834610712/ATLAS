@@ -1,0 +1,55 @@
+﻿# ATLAS 测试产物（v1.4）
+# esbuild 打包输出与逐文件结果缓存
+.test-build/
+
+# 测试运行报告（每次运行重新生成）
+tests/reports/
+
+# 测试临时目录
+tests/.tmp/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# v1.4 打包/真机 GUI 冒烟隔离数据根（不提交）
+.smoke-root/
+.package/
+
+# v1.4 旧数据 hydration 真机回归隔离数据根（真实 03-数据/08-示例 的副本，不提交）
+.hydrate-root/
+
+# v1.4.1 范围确认→框选重识 真机冒烟隔离数据根（不提交）
+.rerun-root/
+
+# 依赖 / 构建产物（开源仓库不提交）
+node_modules/
+dist/
+build/
+.package/
+.shots/
+.v15-smoke-root/
+.code-lookup-root/
+.splash-brand-root/
+.hydrate-root/
+.rerun-root/
+.smoke-root/
+.v15-api-root/
+*.tsbuildinfo
+tests/reports/
+
+# 本机数据 / 密钥 / 日志
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.docx
+*.docx.math-check.json
+
+# 系统文件
+.DS_Store
+Thumbs.db
+

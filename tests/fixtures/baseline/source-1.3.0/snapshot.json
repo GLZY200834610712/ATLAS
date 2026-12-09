@@ -1,0 +1,26 @@
+﻿{
+    "frozenAt":  "2026-12-07T17:05:54.5055870+08:00",
+    "purpose":  "1.3.0 基线源码快照：用于在其它 track 修改源码后仍能复核基线数字来源",
+    "files":  [
+                  {
+                      "path":  "electron/lib/export-word.ts",
+                      "sha256":  "4AD8F5CC355CF92026699C24C78DCF6069C94F7A70BFE8CB123B08542EBE0696"
+                  },
+                  {
+                      "path":  "electron/lib/normalize.ts",
+                      "sha256":  "171F189B39E7511D6309C5494A316B3199E3CD5E0AE98D722F61B0B02DB8EC51"
+                  },
+                  {
+                      "path":  "shared/math.ts",
+                      "sha256":  "3B25795E7A309FB5EE2301C4C409375A9D5E10B11912F881B82AAC436601D621"
+                  },
+                  {
+                      "path":  "shared/subjects.ts",
+                      "sha256":  "9408FF9121838A50B170BDE0F96873B8E4C25E00F79188332751488886992845"
+                  },
+                  {
+                      "path":  "shared/types.ts",
+                      "sha256":  "4B77D4F38E80D32C32257F73E9DF3CCE1FCDCF40A0ACC0DB9DBE1DBCD584DB2F"
+                  }
+              ]
+}

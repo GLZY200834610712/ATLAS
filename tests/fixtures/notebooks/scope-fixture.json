@@ -1,0 +1,758 @@
+{
+  "id": "fixture-scope",
+  "notebookId": "fixture-scope",
+  "name": "v1.4 标记范围 fixture（1.13 父题 + 4 小题）",
+  "subject": "math",
+  "customSubject": "",
+  "kind": "stem",
+  "bookName": "微积分练习册",
+  "startPage": 1,
+  "pageStep": 1,
+  "questionHint": "",
+  "analysisNote": "",
+  "recognizeHandwriting": true,
+  "includeNotes": true,
+  "accent": "#3A6DF0",
+  "createdAt": 1765017600000,
+  "updatedAt": 1765017660000,
+  "status": "ready",
+  "stats": {
+    "images": 1,
+    "analyzed": 1,
+    "pages": 1,
+    "questions": 6,
+    "highlights": 0,
+    "sections": 0,
+    "tokens": 12345
+  },
+  "usage": {
+    "promptTokens": 8000,
+    "completionTokens": 4000,
+    "calls": 2
+  },
+  "lastError": null,
+  "sourceImages": [
+    {
+      "id": "fixture-scope-img-1",
+      "fileName": "page-1.jpg",
+      "relPath": "03-数据/notebooks/fixture-scope/images/page-1.jpg",
+      "thumbRelPath": null,
+      "width": 300,
+      "height": 400,
+      "page": 21,
+      "status": "done",
+      "error": null,
+      "regions": [],
+      "markings": [],
+      "addedAt": 1765017600000,
+      "analyzedAt": 1765017610000,
+      "orientationChecked": true,
+      "orientation": {
+        "exifOrientation": null,
+        "exifRotation": 0,
+        "appliedRotation": 0,
+        "detectedRotation": 0,
+        "method": "none",
+        "confidence": "high",
+        "candidateScores": [
+          {
+            "rotation": 0,
+            "score": 0.92,
+            "rank": 1
+          },
+          {
+            "rotation": 90,
+            "score": 0.1,
+            "rank": 2
+          }
+        ],
+        "decision": "none",
+        "ambiguous180": false,
+        "originalSize": {
+          "width": 300,
+          "height": 400
+        },
+        "standardSize": {
+          "width": 300,
+          "height": 400
+        },
+        "checkedAt": 1765017605000,
+        "userOverride": false,
+        "log": [
+          {
+            "at": 1765017601000,
+            "action": "import",
+            "detail": "EXIF 已烘焙"
+          },
+          {
+            "at": 1765017605000,
+            "action": "orient",
+            "rotation": 0,
+            "detail": "fixture 方向记录"
+          }
+        ]
+      }
+    }
+  ],
+  "sections": [],
+  "questions": [
+    {
+      "id": "fixture-scope-q-113",
+      "number": "1.13",
+      "page": 21,
+      "type": "解答题",
+      "original": "1.13 已知函数 f(x)=x^2-2x+3，完成下列各小题：\n（1）求 f(x) 的最小值。\n（2）求对称轴方程。\n（3）求 f(0) 与 f(2) 的值。\n（4）画出 f(x) 的图像并说明单调性。",
+      "options": [],
+      "answer": "",
+      "steps": [],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": null,
+      "sourceImageId": "fixture-scope-img-1",
+      "bbox": [
+        0.06,
+        0.1,
+        0.88,
+        0.52
+      ],
+      "confidence": "high",
+      "parentQuestionId": null,
+      "questionLevel": 1,
+      "subpart": null,
+      "parentNumber": "1.13",
+      "selection": "SELECTED",
+      "selectionReason": "parent-mark",
+      "markBBox": [
+        0.07,
+        0.11,
+        0.86,
+        0.5
+      ],
+      "independentMark": true,
+      "scopePending": false,
+      "subjectKind": "stem",
+      "createdAt": 1765017601000
+    },
+    {
+      "id": "fixture-scope-q-113-1",
+      "number": "1.13 (1)",
+      "page": 21,
+      "type": "解答题",
+      "original": "（1）求 f(x) 的最小值。",
+      "options": [],
+      "answer": "",
+      "steps": [],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": null,
+      "sourceImageId": "fixture-scope-img-1",
+      "bbox": [
+        0.08,
+        0.2,
+        0.84,
+        0.09
+      ],
+      "confidence": "high",
+      "parentQuestionId": "fixture-scope-q-113",
+      "questionLevel": 2,
+      "subpart": "1",
+      "parentNumber": "1.13",
+      "selection": "INHERITED_SELECTED",
+      "selectionReason": "parent-mark",
+      "markBBox": [
+        0.06,
+        0.1,
+        0.88,
+        0.52
+      ],
+      "independentMark": false,
+      "scopePending": false,
+      "subjectKind": "stem",
+      "createdAt": 1765017601001
+    },
+    {
+      "id": "fixture-scope-q-113-2",
+      "number": "1.13 (2)",
+      "page": 21,
+      "type": "解答题",
+      "original": "（2）求对称轴方程 x = 1。",
+      "options": [],
+      "answer": "",
+      "steps": [],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": null,
+      "sourceImageId": "fixture-scope-img-1",
+      "bbox": [
+        0.08,
+        0.3,
+        0.84,
+        0.09
+      ],
+      "confidence": "high",
+      "parentQuestionId": "fixture-scope-q-113",
+      "questionLevel": 2,
+      "subpart": "2",
+      "parentNumber": "1.13",
+      "selection": "INHERITED_SELECTED",
+      "selectionReason": "parent-mark",
+      "markBBox": [
+        0.06,
+        0.1,
+        0.88,
+        0.52
+      ],
+      "independentMark": false,
+      "scopePending": false,
+      "subjectKind": "stem",
+      "createdAt": 1765017601002
+    },
+    {
+      "id": "fixture-scope-q-113-3",
+      "number": "1.13 (3)",
+      "page": 21,
+      "type": "解答题",
+      "original": "（3）求 f(0) 与 f(2) 的值。",
+      "options": [],
+      "answer": "",
+      "steps": [],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": null,
+      "sourceImageId": "fixture-scope-img-1",
+      "bbox": [
+        0.08,
+        0.4,
+        0.84,
+        0.09
+      ],
+      "confidence": "high",
+      "parentQuestionId": "fixture-scope-q-113",
+      "questionLevel": 2,
+      "subpart": "3",
+      "parentNumber": "1.13",
+      "selection": "INHERITED_SELECTED",
+      "selectionReason": "parent-mark",
+      "markBBox": [
+        0.06,
+        0.1,
+        0.88,
+        0.52
+      ],
+      "independentMark": false,
+      "scopePending": false,
+      "subjectKind": "stem",
+      "createdAt": 1765017601003
+    },
+    {
+      "id": "fixture-scope-q-113-4",
+      "number": "1.13 (4)",
+      "page": 21,
+      "type": "解答题",
+      "original": "（4）画出 f(x) 的图像并说明单调性。",
+      "options": [],
+      "answer": "",
+      "steps": [],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": null,
+      "sourceImageId": "fixture-scope-img-1",
+      "bbox": [
+        0.08,
+        0.5,
+        0.84,
+        0.09
+      ],
+      "confidence": "high",
+      "parentQuestionId": "fixture-scope-q-113",
+      "questionLevel": 2,
+      "subpart": "4",
+      "parentNumber": "1.13",
+      "selection": "INHERITED_SELECTED",
+      "selectionReason": "parent-mark",
+      "markBBox": [
+        0.06,
+        0.1,
+        0.88,
+        0.52
+      ],
+      "independentMark": false,
+      "scopePending": false,
+      "subjectKind": "stem",
+      "createdAt": 1765017601004
+    },
+    {
+      "id": "fixture-scope-q-114",
+      "number": "1.14",
+      "page": 21,
+      "type": "解答题",
+      "original": "1.14 解不等式 x^2 - 4x + 3 > 0，并在数轴上表示解集。",
+      "options": [],
+      "answer": "",
+      "steps": [],
+      "knowledgePoints": [],
+      "formulas": [],
+      "source": "",
+      "analysis": "",
+      "image": null,
+      "sourceImageId": "fixture-scope-img-1",
+      "bbox": [
+        0.06,
+        0.66,
+        0.88,
+        0.24
+      ],
+      "confidence": "high",
+      "parentQuestionId": null,
+      "questionLevel": 1,
+      "subpart": null,
+      "parentNumber": "1.14",
+      "selection": "NOT_SELECTED",
+      "selectionReason": "not-covered",
+      "markBBox": null,
+      "independentMark": false,
+      "scopePending": false,
+      "subjectKind": "stem",
+      "createdAt": 1765017602000
+    }
+  ],
+  "highlights": [],
+  "mindmap": {
+    "id": "fixture-mm-root",
+    "title": "微积分",
+    "children": [
+      {
+        "id": "fixture-mm-1",
+        "title": "极限",
+        "children": []
+      },
+      {
+        "id": "fixture-mm-2",
+        "title": "导数",
+        "children": []
+      },
+      {
+        "id": "fixture-mm-3",
+        "title": "积分",
+        "children": []
+      }
+    ]
+  },
+  "mindmapAt": 1765017630000,
+  "scope": null,
+  "markSets": [
+    {
+      "id": "only-first",
+      "description": "只圈了 (1)",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-1",
+          "mark_type": "circle",
+          "bbox": [
+            0.065,
+            0.19,
+            0.87,
+            0.11
+          ],
+          "target_number": "1.13",
+          "target_subpart": "1",
+          "coverage": "full"
+        }
+      ],
+      "expected": {
+        "1.13": "UNCERTAIN",
+        "1.13(1)": "SELECTED",
+        "1.13(2)": "NOT_SELECTED",
+        "1.13(3)": "NOT_SELECTED",
+        "1.13(4)": "NOT_SELECTED",
+        "1.14": "NOT_SELECTED"
+      }
+    },
+    {
+      "id": "only-second",
+      "description": "只圈了 (2)",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-2",
+          "mark_type": "circle",
+          "bbox": [
+            0.065,
+            0.29,
+            0.87,
+            0.11
+          ],
+          "target_number": "1.13",
+          "target_subpart": "2",
+          "coverage": "full"
+        }
+      ],
+      "expected": {
+        "1.13": "UNCERTAIN",
+        "1.13(1)": "NOT_SELECTED",
+        "1.13(2)": "SELECTED",
+        "1.13(3)": "NOT_SELECTED",
+        "1.13(4)": "NOT_SELECTED",
+        "1.14": "NOT_SELECTED"
+      }
+    },
+    {
+      "id": "first-two",
+      "description": "圈了 (1) 和 (2)",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-3a",
+          "mark_type": "circle",
+          "bbox": [
+            0.065,
+            0.19,
+            0.87,
+            0.11
+          ],
+          "target_number": "1.13",
+          "target_subpart": "1",
+          "coverage": "full"
+        },
+        {
+          "id": "m-3b",
+          "mark_type": "circle",
+          "bbox": [
+            0.065,
+            0.29,
+            0.87,
+            0.11
+          ],
+          "target_number": "1.13",
+          "target_subpart": "2",
+          "coverage": "full"
+        }
+      ],
+      "expected": {
+        "1.13": "UNCERTAIN",
+        "1.13(1)": "SELECTED",
+        "1.13(2)": "SELECTED",
+        "1.13(3)": "NOT_SELECTED",
+        "1.13(4)": "NOT_SELECTED",
+        "1.14": "NOT_SELECTED"
+      }
+    },
+    {
+      "id": "all-four",
+      "description": "四个小题分别被圈",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-4a",
+          "mark_type": "circle",
+          "bbox": [
+            0.065,
+            0.19,
+            0.87,
+            0.11
+          ],
+          "target_number": "1.13",
+          "target_subpart": "1",
+          "coverage": "full"
+        },
+        {
+          "id": "m-4b",
+          "mark_type": "circle",
+          "bbox": [
+            0.065,
+            0.29,
+            0.87,
+            0.11
+          ],
+          "target_number": "1.13",
+          "target_subpart": "2",
+          "coverage": "full"
+        },
+        {
+          "id": "m-4c",
+          "mark_type": "circle",
+          "bbox": [
+            0.065,
+            0.39,
+            0.87,
+            0.11
+          ],
+          "target_number": "1.13",
+          "target_subpart": "3",
+          "coverage": "full"
+        },
+        {
+          "id": "m-4d",
+          "mark_type": "circle",
+          "bbox": [
+            0.065,
+            0.49,
+            0.87,
+            0.11
+          ],
+          "target_number": "1.13",
+          "target_subpart": "4",
+          "coverage": "full"
+        }
+      ],
+      "expected": {
+        "1.13": "UNCERTAIN",
+        "1.13(1)": "SELECTED",
+        "1.13(2)": "SELECTED",
+        "1.13(3)": "SELECTED",
+        "1.13(4)": "SELECTED",
+        "1.14": "NOT_SELECTED"
+      }
+    },
+    {
+      "id": "parent-label-only",
+      "description": "只圈了父题题号“1.13”（label 级标记，不传播给子题）",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-5",
+          "mark_type": "circle",
+          "bbox": [
+            0.06,
+            0.1,
+            0.16,
+            0.045
+          ],
+          "target_number": "1.13",
+          "target_subpart": null,
+          "coverage": "label"
+        }
+      ],
+      "expected": {
+        "1.13": "SELECTED",
+        "1.13(1)": "NOT_SELECTED",
+        "1.13(2)": "NOT_SELECTED",
+        "1.13(3)": "NOT_SELECTED",
+        "1.13(4)": "NOT_SELECTED",
+        "1.14": "NOT_SELECTED"
+      }
+    },
+    {
+      "id": "parent-whole",
+      "description": "圈住整个父题（≥95% 包围），子题全部继承选中",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-6",
+          "mark_type": "circle",
+          "bbox": [
+            0.05,
+            0.09,
+            0.9,
+            0.54
+          ],
+          "target_number": "1.13",
+          "target_subpart": null,
+          "coverage": "full"
+        }
+      ],
+      "expected": {
+        "1.13": "SELECTED",
+        "1.13(1)": "INHERITED_SELECTED",
+        "1.13(2)": "INHERITED_SELECTED",
+        "1.13(3)": "INHERITED_SELECTED",
+        "1.13(4)": "INHERITED_SELECTED",
+        "1.14": "NOT_SELECTED"
+      }
+    },
+    {
+      "id": "parent-exclude-fourth",
+      "description": "标记覆盖父题上部（含 (1)-(3)），未覆盖 (4)：不得自动扩成全部",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-7",
+          "mark_type": "circle",
+          "bbox": [
+            0.07,
+            0.11,
+            0.86,
+            0.385
+          ],
+          "target_number": "1.13",
+          "target_subpart": null,
+          "coverage": "partial"
+        }
+      ],
+      "expected": {
+        "1.13": "UNCERTAIN",
+        "1.13(1)": "SELECTED",
+        "1.13(2)": "SELECTED",
+        "1.13(3)": "SELECTED",
+        "1.13(4)": "NOT_SELECTED",
+        "1.14": "NOT_SELECTED"
+      }
+    },
+    {
+      "id": "partial-second-half",
+      "description": "(2) 只被标记覆盖左半部分（partial）→ 不得自动选中",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-8",
+          "mark_type": "circle",
+          "bbox": [
+            0.08,
+            0.295,
+            0.42,
+            0.1
+          ],
+          "target_number": "1.13",
+          "target_subpart": "2",
+          "coverage": "partial"
+        }
+      ],
+      "expected": {
+        "1.13": "UNCERTAIN",
+        "1.13(1)": "NOT_SELECTED",
+        "1.13(2)": "UNCERTAIN",
+        "1.13(3)": "NOT_SELECTED",
+        "1.13(4)": "NOT_SELECTED",
+        "1.14": "NOT_SELECTED"
+      }
+    },
+    {
+      "id": "boundary-adjacent",
+      "description": "标记边界同时压住 (4) 下沿（0.55~0.59）与 1.14 上沿（0.66~0.72）→ 两题都模糊",
+      "questionFilter": "marked_only",
+      "marks": [
+        {
+          "id": "m-9",
+          "mark_type": "circle",
+          "bbox": [
+            0.08,
+            0.55,
+            0.84,
+            0.17
+          ],
+          "target_number": "1.13",
+          "target_subpart": "4",
+          "coverage": "partial"
+        }
+      ],
+      "expected": {
+        "1.13": "UNCERTAIN",
+        "1.13(1)": "NOT_SELECTED",
+        "1.13(2)": "NOT_SELECTED",
+        "1.13(3)": "NOT_SELECTED",
+        "1.13(4)": "UNCERTAIN",
+        "1.14": "UNCERTAIN"
+      }
+    },
+    {
+      "id": "no-marks-all",
+      "description": "没有任何标记 + question_filter=all → 整页题目 SELECTED",
+      "questionFilter": "all",
+      "marks": [],
+      "expected": {
+        "1.13": "SELECTED",
+        "1.13(1)": "INHERITED_SELECTED",
+        "1.13(2)": "INHERITED_SELECTED",
+        "1.13(3)": "INHERITED_SELECTED",
+        "1.13(4)": "INHERITED_SELECTED",
+        "1.14": "SELECTED"
+      }
+    }
+  ],
+  "marks": [
+    {
+      "id": "m-1",
+      "mark_type": "circle",
+      "bbox": [
+        0.065,
+        0.19,
+        0.87,
+        0.11
+      ],
+      "target_number": "1.13",
+      "target_subpart": "1",
+      "coverage": "full"
+    }
+  ],
+  "_fixture": {
+    "purpose": "Track C annotation-scope / hierarchy 的输入：父题 1.13 + (1)(2)(3)(4) 子题 bbox/题号/文本，10 组视觉标记 bbox 集合",
+    "dataRoot": "tests/fixtures/data",
+    "coordinateSpace": "standard（300×400 标准页，bbox 0~1）",
+    "note": "expected 是参考期望（按 PLAN §4.2 规则推导），阈值实现细节以 PLAN 为准；新 case 直接追加到 markSets。",
+    "groups": {
+      "parent": {
+        "questionId": "fixture-scope-q-113",
+        "number": "1.13",
+        "bbox": [
+          0.06,
+          0.1,
+          0.88,
+          0.52
+        ]
+      },
+      "subparts": [
+        {
+          "label": "1",
+          "questionId": "fixture-scope-q-113-1",
+          "bbox": [
+            0.08,
+            0.2,
+            0.84,
+            0.09
+          ]
+        },
+        {
+          "label": "2",
+          "questionId": "fixture-scope-q-113-2",
+          "bbox": [
+            0.08,
+            0.3,
+            0.84,
+            0.09
+          ]
+        },
+        {
+          "label": "3",
+          "questionId": "fixture-scope-q-113-3",
+          "bbox": [
+            0.08,
+            0.4,
+            0.84,
+            0.09
+          ]
+        },
+        {
+          "label": "4",
+          "questionId": "fixture-scope-q-113-4",
+          "bbox": [
+            0.08,
+            0.5,
+            0.84,
+            0.09
+          ]
+        }
+      ],
+      "adjacent": {
+        "questionId": "fixture-scope-q-114",
+        "number": "1.14",
+        "bbox": [
+          0.06,
+          0.66,
+          0.88,
+          0.24
+        ]
+      }
+    }
+  }
+}

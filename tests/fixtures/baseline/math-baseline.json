@@ -1,0 +1,526 @@
+{
+  "_meta": {
+    "version": "unknown",
+    "collectedAt": "2026-12-09T09:05:50.414Z",
+    "fixture": "tests/fixtures/notebooks/math-fixture.json",
+    "dataRoot": "tests/fixtures/data",
+    "source": "current working tree（正常运行时）；1.3.0 冻结值由 tests/tools/collect-baseline.mjs 采集",
+    "node": "v24.22.3",
+    "baselineKind": "updated-v1.4",
+    "frozenSource": "tests/fixtures/baseline/source-1.3.0（1.3.0 未改源码快照，仅用于审计）",
+    "updatedAt": "2026-12-09T09:05:51.001Z",
+    "updatedBy": "ATLAS 测试基线更新器",
+    "updateReason": "(未填写；有意识升级请设置 ATLAS_BASELINE_REASON 说明原因，并在 track 报告注明旧值→新值)"
+  },
+  "expressions": [
+    {
+      "id": "bare-arithmetic",
+      "category": "bare-plain",
+      "input": "12 + 3 × 4 = 24",
+      "wrap": "$12+3 \\times4=24$",
+      "latex": "12+3 \\times4=24"
+    },
+    {
+      "id": "delimited-arithmetic",
+      "category": "delimited-latex",
+      "input": "$12+3\\times 4=24$",
+      "wrap": "$12+3\\times 4=24$",
+      "latex": null
+    },
+    {
+      "id": "bare-superscript",
+      "category": "bare-plain",
+      "input": "x^2 + y^2 = r^2",
+      "wrap": "$x^{2}+y^{2}=r^{2}$",
+      "latex": "x^{2}+y^{2}=r^{2}"
+    },
+    {
+      "id": "delimited-superscript",
+      "category": "delimited-latex",
+      "input": "$x^{2}+y^{2}=r^{2}$",
+      "wrap": "$x^{2}+y^{2}=r^{2}$",
+      "latex": null
+    },
+    {
+      "id": "bare-fraction",
+      "category": "bare-plain",
+      "input": "\\frac{a}{b}",
+      "wrap": "$\\frac{a}{b}$",
+      "latex": null
+    },
+    {
+      "id": "delimited-fraction",
+      "category": "delimited-latex",
+      "input": "$\\frac{a}{b}$",
+      "wrap": "$\\frac{a}{b}$",
+      "latex": null
+    },
+    {
+      "id": "bare-nested_sqrt",
+      "category": "bare-plain",
+      "input": "√(1+√(1+x))",
+      "wrap": "$\\sqrt{1+\\sqrt{1+x}}$",
+      "latex": "\\sqrt{1+\\sqrt{1+x}}"
+    },
+    {
+      "id": "delimited-nested_sqrt",
+      "category": "delimited-latex",
+      "input": "$\\sqrt{1+\\sqrt{1+x}}$",
+      "wrap": "$\\sqrt{1+\\sqrt{1+x}}$",
+      "latex": null
+    },
+    {
+      "id": "bare-quadratic",
+      "category": "bare-plain",
+      "input": "x^2 + 2x + 1 = 0",
+      "wrap": "$x^{2}+2x+1=0$",
+      "latex": "x^{2}+2x+1=0"
+    },
+    {
+      "id": "delimited-quadratic",
+      "category": "delimited-latex",
+      "input": "$x^{2}+2x+1=0$",
+      "wrap": "$x^{2}+2x+1=0$",
+      "latex": null
+    },
+    {
+      "id": "bare-polynomial",
+      "category": "bare-plain",
+      "input": "3x^3 - 2x^2 + 5x - 7",
+      "wrap": "$3x^{3}-2x^{2}+5x-7$",
+      "latex": "3x^{3}-2x^{2}+5x-7"
+    },
+    {
+      "id": "delimited-polynomial",
+      "category": "delimited-latex",
+      "input": "$3x^{3}-2x^{2}+5x-7$",
+      "wrap": "$3x^{3}-2x^{2}+5x-7$",
+      "latex": null
+    },
+    {
+      "id": "bare-inequality",
+      "category": "bare-plain",
+      "input": "x^2 - 4x + 3 > 0",
+      "wrap": "$x^{2}-4x+3>0$",
+      "latex": "x^{2}-4x+3>0"
+    },
+    {
+      "id": "delimited-inequality",
+      "category": "delimited-latex",
+      "input": "$x^{2}-4x+3>0$",
+      "wrap": "$x^{2}-4x+3>0$",
+      "latex": null
+    },
+    {
+      "id": "bare-exp_log",
+      "category": "bare-plain",
+      "input": "ln(x) + e^x = 2",
+      "wrap": "$\\ln \\left(x\\right)+e^{x}=2$",
+      "latex": "\\ln \\left(x\\right)+e^{x}=2"
+    },
+    {
+      "id": "delimited-exp_log",
+      "category": "delimited-latex",
+      "input": "$\\ln x+e^{x}=2$",
+      "wrap": "$\\ln x+e^{x}=2$",
+      "latex": null
+    },
+    {
+      "id": "bare-trig",
+      "category": "bare-plain",
+      "input": "sin(x)/tan(x)",
+      "wrap": "$\\frac{\\sin \\left(x\\right)}{\\tan}\\left(x\\right)$",
+      "latex": "\\frac{\\sin \\left(x\\right)}{\\tan}\\left(x\\right)"
+    },
+    {
+      "id": "delimited-trig",
+      "category": "delimited-latex",
+      "input": "$\\frac{\\sin x}{\\tan x}$",
+      "wrap": "$\\frac{\\sin x}{\\tan x}$",
+      "latex": null
+    },
+    {
+      "id": "bare-limit",
+      "category": "bare-plain",
+      "input": "lim(x→∞) (1+1/x)^(x+5)",
+      "wrap": "$\\lim_{x \\to \\infty}\\left(1+\\frac{1}{x}\\right)^{x+5}$",
+      "latex": "\\lim_{x \\to \\infty}\\left(1+\\frac{1}{x}\\right)^{x+5}"
+    },
+    {
+      "id": "delimited-limit",
+      "category": "delimited-latex",
+      "input": "$\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}$",
+      "wrap": "$\\lim_{x\\to\\infty}(1+\\frac{1}{x})^{x+5}$",
+      "latex": null
+    },
+    {
+      "id": "bare-derivative",
+      "category": "bare-plain",
+      "input": "d/dx(x^2)",
+      "wrap": "$\\frac{d}{dx}\\left(x^{2}\\right)$",
+      "latex": "\\frac{d}{dx}\\left(x^{2}\\right)"
+    },
+    {
+      "id": "delimited-derivative",
+      "category": "delimited-latex",
+      "input": "$\\frac{d}{dx}(x^{2})$",
+      "wrap": "$\\frac{d}{dx}(x^{2})$",
+      "latex": null
+    },
+    {
+      "id": "bare-integral",
+      "category": "bare-plain",
+      "input": "∫_0^1 x^2 dx",
+      "wrap": "$\\int_{0}^{1}x^{2}dx$",
+      "latex": "\\int_{0}^{1}x^{2}dx"
+    },
+    {
+      "id": "delimited-integral",
+      "category": "delimited-latex",
+      "input": "$\\int_{0}^{1}x^{2}dx$",
+      "wrap": "$\\int_{0}^{1}x^{2}dx$",
+      "latex": null
+    },
+    {
+      "id": "bare-series",
+      "category": "bare-plain",
+      "input": "∑_{n=1}^{∞} 1/n^2",
+      "wrap": "$\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$",
+      "latex": "\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}"
+    },
+    {
+      "id": "delimited-series",
+      "category": "delimited-latex",
+      "input": "$\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$",
+      "wrap": "$\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$",
+      "latex": null
+    },
+    {
+      "id": "bare-matrix_det",
+      "category": "bare-plain",
+      "input": "|1 2; 3 4|",
+      "wrap": "$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$",
+      "latex": "\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}"
+    },
+    {
+      "id": "delimited-matrix_det",
+      "category": "delimited-latex",
+      "input": "$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$",
+      "wrap": "$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$",
+      "latex": null
+    },
+    {
+      "id": "bare-equation_system",
+      "category": "bare-plain",
+      "input": "x+y=2; x-y=0",
+      "wrap": "$\\begin{cases}x+y=2\\\\x-y=0\\end{cases}$",
+      "latex": "\\begin{cases}x+y=2\\\\x-y=0\\end{cases}"
+    },
+    {
+      "id": "delimited-equation_system",
+      "category": "delimited-latex",
+      "input": "$\\begin{cases}x+y=2\\\\x-y=0\\end{cases}$",
+      "wrap": "$\\begin{cases}x+y=2\\\\x-y=0\\end{cases}$",
+      "latex": null
+    },
+    {
+      "id": "bare-piecewise",
+      "category": "bare-plain",
+      "input": "f(x)={x^2 (x≥0); -x (x<0)}",
+      "wrap": "$f\\left(x\\right)=\\begin{cases}x^{2} & x \\ge0\\\\-x & x<0\\end{cases}$",
+      "latex": "f\\left(x\\right)=\\begin{cases}x^{2} & x \\ge0\\\\-x & x<0\\end{cases}"
+    },
+    {
+      "id": "delimited-piecewise",
+      "category": "delimited-latex",
+      "input": "$f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}$",
+      "wrap": "$f(x)=\\begin{cases}x^{2},&x\\ge 0\\\\-x,&x<0\\end{cases}$",
+      "latex": null
+    },
+    {
+      "id": "bare-multi_line",
+      "category": "bare-plain",
+      "input": "a^2 - b^2 = (a-b)(a+b)",
+      "wrap": "$a^{2}-b^{2}=\\left(a-b\\right)\\left(a+b\\right)$",
+      "latex": "a^{2}-b^{2}=\\left(a-b\\right)\\left(a+b\\right)"
+    },
+    {
+      "id": "delimited-multi_line",
+      "category": "delimited-latex",
+      "input": "$a^{2}-b^{2}=(a-b)(a+b)$",
+      "wrap": "$a^{2}-b^{2}=(a-b)(a+b)$",
+      "latex": null
+    },
+    {
+      "id": "bare-greek",
+      "category": "bare-plain",
+      "input": "α + β = π/2",
+      "wrap": "$\\alpha+\\beta=\\frac{\\pi}{2}$",
+      "latex": "\\alpha+\\beta=\\frac{\\pi}{2}"
+    },
+    {
+      "id": "delimited-greek",
+      "category": "delimited-latex",
+      "input": "$\\alpha+\\beta=\\frac{\\pi}{2}$",
+      "wrap": "$\\alpha+\\beta=\\frac{\\pi}{2}$",
+      "latex": null
+    },
+    {
+      "id": "bare-mixed_cn_en",
+      "category": "bare-plain",
+      "input": "f'(x) = 2x",
+      "wrap": "$f'\\left(x\\right)=2x$",
+      "latex": "f'\\left(x\\right)=2x"
+    },
+    {
+      "id": "delimited-mixed_cn_en",
+      "category": "delimited-latex",
+      "input": "$f(x)=x^{2}$",
+      "wrap": "$f(x)=x^{2}$",
+      "latex": null
+    },
+    {
+      "id": "bare-table_formula",
+      "category": "bare-plain",
+      "input": "|a b; c d|",
+      "wrap": "$\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}$",
+      "latex": "\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}"
+    },
+    {
+      "id": "delimited-table_formula",
+      "category": "delimited-latex",
+      "input": "$\\begin{array}{cc}a&b\\\\c&d\\end{array}$",
+      "wrap": "$\\begin{array}{cc}a&b\\\\c&d\\end{array}$",
+      "latex": null
+    },
+    {
+      "id": "cn-sentence-quadratic",
+      "category": "cn-mixed",
+      "input": "已知 x^2 + 2x + 1 = 0，求 x 的值。",
+      "wrap": "已知 $x^{2}+2x+1=0$，求 x 的值。",
+      "latex": null
+    },
+    {
+      "id": "cn-sentence-limit",
+      "category": "cn-mixed",
+      "input": "求极限 lim(x→∞) (1+1/x)^x 的值。",
+      "wrap": "求极限 $\\lim_{x \\to \\infty}\\left(1+\\frac{1}{x}\\right)^{x}$ 的值。",
+      "latex": null
+    },
+    {
+      "id": "cn-sentence-integral",
+      "category": "cn-mixed",
+      "input": "计算定积分 ∫_0^1 x^2 dx 并写出结果。",
+      "wrap": "计算定积分 $\\int_{0}^{1}x^{2}dx$ 并写出结果。",
+      "latex": null
+    },
+    {
+      "id": "cn-sentence-sqrt",
+      "category": "cn-mixed",
+      "input": "化简 √(1+√(1+x)) 并讨论定义域。",
+      "wrap": "化简 $\\sqrt{1+\\sqrt{1+x}}$ 并讨论定义域。",
+      "latex": null
+    },
+    {
+      "id": "cn-sentence-derivative",
+      "category": "cn-mixed",
+      "input": "求 d/dx(x^2) 并解释几何意义。",
+      "wrap": "求 $\\frac{d}{dx}\\left(x^{2}\\right)$ 并解释几何意义。",
+      "latex": null
+    },
+    {
+      "id": "cn-mixed-delta",
+      "category": "cn-mixed",
+      "input": "当 Δx→0 时，[f(x+Δx)-f(x)]/Δx 的极限是 f'(x)。",
+      "wrap": "当 $\\Delta x \\to0$ 时，[f(x+Δx)-f(x)]/Δx 的极限是 $f'\\left(x\\right)$。",
+      "latex": null
+    },
+    {
+      "id": "already-wrapped",
+      "category": "idempotent",
+      "input": "已知 $x^{2}+2x+1=0$，求 $x$。",
+      "wrap": "已知 $x^{2}+2x+1=0$，求 $x$。",
+      "latex": null
+    },
+    {
+      "id": "english-sentence",
+      "category": "non-math",
+      "input": "The quick brown fox jumps over the lazy dog.",
+      "wrap": "The quick brown fox jumps over the lazy dog.",
+      "latex": null
+    },
+    {
+      "id": "english-math-words",
+      "category": "non-math",
+      "input": "Find the derivative of the function f(x).",
+      "wrap": "Find the derivative of the function f(x).",
+      "latex": null
+    },
+    {
+      "id": "date",
+      "category": "non-math",
+      "input": "2026-12-07",
+      "wrap": "2026-12-07",
+      "latex": "2026-12-07"
+    },
+    {
+      "id": "version",
+      "category": "non-math",
+      "input": "v1.4.0",
+      "wrap": "v1.4.0",
+      "latex": "v1.4.0"
+    },
+    {
+      "id": "phone",
+      "category": "non-math",
+      "input": "13800138000",
+      "wrap": "13800138000",
+      "latex": "13800138000"
+    },
+    {
+      "id": "url",
+      "category": "non-math",
+      "input": "https://example.com/path?q=1",
+      "wrap": "https://example.com/path?q=1",
+      "latex": null
+    },
+    {
+      "id": "chinese-only",
+      "category": "non-math",
+      "input": "这是一段普通的中文笔记文字。",
+      "wrap": "这是一段普通的中文笔记文字。",
+      "latex": null
+    },
+    {
+      "id": "mixed-cn-en",
+      "category": "cn-mixed",
+      "input": "设 f(x)=x^2，find f'(x) and determine monotonicity。",
+      "wrap": "设 $f\\left(x\\right)=x^{2}$，find f'(x) and determine monotonicity。",
+      "latex": null
+    },
+    {
+      "id": "table-formula",
+      "category": "bare-plain",
+      "input": "|1 2; 3 4|",
+      "wrap": "$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$",
+      "latex": "\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}"
+    },
+    {
+      "id": "matrix-latex",
+      "category": "bare-plain",
+      "input": "\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}",
+      "wrap": "$\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}$",
+      "latex": null
+    },
+    {
+      "id": "unicode-symbols",
+      "category": "bare-plain",
+      "input": "α + β = π/2，且 x ≤ 1、y ≥ 0。",
+      "wrap": "$\\alpha+\\beta=\\frac{\\pi}{2}$，且 $x \\le1$、$y \\ge0$。",
+      "latex": null
+    },
+    {
+      "id": "equality-chain",
+      "category": "bare-plain",
+      "input": "a^2 - b^2 = (a-b)(a+b) = a^2 - ab + ab - b^2",
+      "wrap": "a^2 - b^2 = (a-b)(a+b) = a^2 - ab + ab - b^2",
+      "latex": "a^{2}-b^{2}=\\left(a-b\\right)\\left(a+b\\right)=a^{2}-ab+ab-b^{2}"
+    },
+    {
+      "id": "percent",
+      "category": "bare-plain",
+      "input": "增长率为 12.5%",
+      "wrap": "增长率为 12.5%",
+      "latex": null
+    },
+    {
+      "id": "formula-with-unit",
+      "category": "bare-plain",
+      "input": "x = 3 cm",
+      "wrap": "$x=3cm$",
+      "latex": "x=3cm"
+    },
+    {
+      "id": "parenthesized-option",
+      "category": "bare-plain",
+      "input": "(1) 12 + 3 × 4",
+      "wrap": "(1) $12+3 \\times4$",
+      "latex": "\\left(1\\right)12+3 \\times4"
+    },
+    {
+      "id": "lim-homework",
+      "category": "bare-plain",
+      "input": "lim(x→∞) (1+1/x)^(x+5)",
+      "wrap": "$\\lim_{x \\to \\infty}\\left(1+\\frac{1}{x}\\right)^{x+5}$",
+      "latex": "\\lim_{x \\to \\infty}\\left(1+\\frac{1}{x}\\right)^{x+5}"
+    },
+    {
+      "id": "integral-indefinite",
+      "category": "bare-plain",
+      "input": "∫f(x)dx",
+      "wrap": "$\\int f\\left(x\\right)dx$",
+      "latex": "\\int f\\left(x\\right)dx"
+    },
+    {
+      "id": "sum",
+      "category": "bare-plain",
+      "input": "∑_{n=1}^{∞} 1/n^2",
+      "wrap": "$\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}$",
+      "latex": "\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}"
+    },
+    {
+      "id": "sqrt",
+      "category": "bare-plain",
+      "input": "sqrt(x)",
+      "wrap": "sqrt(x)",
+      "latex": "sqrt\\left(x\\right)"
+    },
+    {
+      "id": "frac",
+      "category": "bare-plain",
+      "input": "\\frac{a}{b}",
+      "wrap": "$\\frac{a}{b}$",
+      "latex": null
+    },
+    {
+      "id": "quadratic-equation",
+      "category": "bare-plain",
+      "input": "x^2 + 2x + 1 = 0",
+      "wrap": "$x^{2}+2x+1=0$",
+      "latex": "x^{2}+2x+1=0"
+    },
+    {
+      "id": "log",
+      "category": "bare-plain",
+      "input": "ln(x) + e^x = 2",
+      "wrap": "$\\ln \\left(x\\right)+e^{x}=2$",
+      "latex": "\\ln \\left(x\\right)+e^{x}=2"
+    },
+    {
+      "id": "trig",
+      "category": "bare-plain",
+      "input": "sinx/tanx",
+      "wrap": "$\\frac{\\sin x}{\\tan x}$",
+      "latex": "\\frac{\\sin x}{\\tan x}"
+    },
+    {
+      "id": "piecewise",
+      "category": "bare-plain",
+      "input": "f(x)={x^2 (x≥0); -x (x<0)}",
+      "wrap": "$f\\left(x\\right)=\\begin{cases}x^{2} & x \\ge0\\\\-x & x<0\\end{cases}$",
+      "latex": "f\\left(x\\right)=\\begin{cases}x^{2} & x \\ge0\\\\-x & x<0\\end{cases}"
+    },
+    {
+      "id": "greek-eq",
+      "category": "bare-plain",
+      "input": "α + β = π/2",
+      "wrap": "$\\alpha+\\beta=\\frac{\\pi}{2}$",
+      "latex": "\\alpha+\\beta=\\frac{\\pi}{2}"
+    }
+  ],
+  "summary": {
+    "total": 72,
+    "plainToLatexNull": 37,
+    "wrapChanged": 41
+  }
+}

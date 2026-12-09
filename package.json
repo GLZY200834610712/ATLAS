@@ -1,0 +1,37 @@
+﻿{
+  "name": "atlas",
+  "productName": "ATLAS",
+  "version": "1.6.3",
+  "description": "ATLAS · 把纸张，变成脉络。拍照笔记 / 理科题目 / 英语题 → Word 笔记与思维导图",
+  "main": "build/main.cjs",
+  "author": "ATLAS",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build:main": "node scripts/build-electron.mjs",
+    "build:web": "vite build",
+    "build": "vite build && node scripts/build-electron.mjs",
+    "dev:web": "vite --port 5179",
+    "start": "node scripts/run-electron.mjs"
+  },
+  "dependencies": {
+    "docx": "^9.16.2",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
+
+

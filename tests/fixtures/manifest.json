@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-07T17:18:27+08:00",
+  "generator": "scripts/make-fixtures.py",
+  "root": "tests/fixtures",
+  "sizes": {
+    "totalBytes": 11189943,
+    "totalMiB": 10.672,
+    "perDirectory": {
+      "baseline": 159494,
+      "data": 140885,
+      "exif": 103036,
+      "gray": 8466141,
+      "manifest.json": 3372,
+      "math": 9213,
+      "models": 5172,
+      "notebooks": 104705,
+      "orientation": 1941612,
+      "real": 256313
+    },
+    "limitMiB": 15
+  },
+  "fixtures": [
+    {
+      "id": "orientation",
+      "manifest": "orientation/manifest.json",
+      "description": "合成页面方向测试集：0/90/180/270 + 低清 + 低光 + ±3° 倾斜；entries[] 记录真实旋转角与期望校正角。",
+      "owner": "Track A（orient）/ Track E"
+    },
+    {
+      "id": "gray",
+      "manifest": "gray/manifest.json",
+      "description": "8-bit 行优先 .gray 灰度数据：合成页 450 长边旋转集、低光、倾斜；真实示例页长边 900 的 0/90/180/270。用 helpers.loadGrayFixture(entry) 读取。",
+      "owner": "Track A（orient）"
+    },
+    {
+      "id": "exif",
+      "manifest": "exif/manifest.json",
+      "description": "EXIF Orientation=1..8 的 JPEG 各一张 + 无 tag/非法 tag/截断异常样本。",
+      "owner": "Track A（orient）"
+    },
+    {
+      "id": "real",
+      "manifest": "orientation/manifest.json#realPages",
+      "description": "真实示例页（math-01/math-02/english-01）缩放长边 900 的彩色基准图。",
+      "owner": "Track A（orient）"
+    },
+    {
+      "id": "notebooks/math-fixture",
+      "manifest": "notebooks/math-fixture.json",
+      "description": "20 类公式的 Notebook 数据（含 $...$ 与旧式纯文本公式）、2 张 300×400 页面图与裁剪图。",
+      "owner": "Track D（math）/ Track E 基线"
+    },
+    {
+      "id": "notebooks/trace-fixture",
+      "manifest": "notebooks/trace-fixture.json",
+      "description": "6 道题 + 13 类截图场景 + pageDefinitions 印刷块元数据（fake VisionAdapter 用）。",
+      "owner": "Track B（trace）"
+    },
+    {
+      "id": "notebooks/scope-fixture",
+      "manifest": "notebooks/scope-fixture.json",
+      "description": "1.13 父题 + (1)(2)(3)(4) 子题 + 10 组 markSets 视觉标记 bbox。",
+      "owner": "Track C（scope）"
+    },
+    {
+      "id": "math/expressions",
+      "manifest": "math/expressions.json",
+      "description": "wrapBareMath / plainMathToLatex 基线输入表达式集。",
+      "owner": "Track E 基线"
+    },
+    {
+      "id": "models/analysis-raw",
+      "manifest": "models/analysis-raw.json",
+      "description": "normalizeAnalysis 基线输入（模型原始 JSON 脏数据样本）。",
+      "owner": "Track E 基线"
+    },
+    {
+      "id": "data",
+      "manifest": "data/03-数据/notebooks",
+      "description": "最小 dataRoot：各 notebook 的页面/裁剪图（300×400 等真实尺寸）。",
+      "owner": "全部 track"
+    }
+  ],
+  "dataRoot": "data",
+  "usage": {
+    "run": "node scripts/test-all.mjs",
+    "regenerate": "<python> scripts/make-fixtures.py",
+    "helpers": "tests/helpers.ts（fixturePath/readFixtureJson/loadNotebookFixture/loadGrayFixture/orientationManifest/grayManifest/exifManifest）"
+  }
+}
