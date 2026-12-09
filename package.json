@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "atlas",
   "productName": "ATLAS",
   "version": "1.6.3",
@@ -6,6 +6,11 @@
   "main": "build/main.cjs",
   "author": "ATLAS",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GLZY200834610712/ATLAS.git"
+  },
+  "homepage": "https://github.com/GLZY200834610712/ATLAS#readme",
   "private": true,
   "scripts": {
     "build:main": "node scripts/build-electron.mjs",
@@ -33,5 +38,4 @@
     "vite": "^8.4.1"
   }
 }
-
 
