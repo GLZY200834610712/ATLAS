@@ -61,6 +61,7 @@ export const IPC = {
   /** v1.5.4：停用手动激活的截图框校准 */
   learningDeactivate: 'learning:deactivate',
   questionsRecrop: 'questions:recrop',
+  questionsSolve: 'questions:solve',
   questionsLookup: 'questions:lookup',
   questionsResolveScope: 'questions:resolve-scope',
   validationRebuildDebug: 'validation:rebuild-debug',
@@ -155,6 +156,8 @@ export interface AtlasApi {
   questions: {
     /** 按识别码查找题目（跨全部笔记）。 */
     lookup(code: string): Promise<QuestionLookupResult | null>;
+    /** v1.6.3：只重新解题（答案/步骤/知识点/公式），不改变截图与来源图。 */
+    solve(notebookId: string, questionIds: string[]): Promise<Notebook>;
     /** v1.4：对单道题重新执行截图恢复（多级恢复引擎）。 */
     recrop(notebookId: string, questionId: string): Promise<Notebook>;
     /** v1.4：用户确认"标记范围不确定"题组要执行的子题。 */

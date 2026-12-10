@@ -257,6 +257,8 @@ export function QuestionCard({
   onPreviewImage,
   onRecrop,
   recropping = false,
+  onSolve,
+  solving = false,
   onEditScreenshot,
   busy = false,
   busyHint,
@@ -271,6 +273,10 @@ export function QuestionCard({
   onRecrop?: (question: QuestionItem) => void;
   /** 这道题正在重新获取原题截图 */
   recropping?: boolean;
+  /** v1.6.3：只重新解题，不改截图 */
+  onSolve?: (question: QuestionItem) => void;
+  /** 这道题正在重新解题 */
+  solving?: boolean;
   /** v1.5：打开人工截图编辑器（原图框选并绑定本题） */
   onEditScreenshot?: (question: QuestionItem) => void;
   /** v1.5.1：笔记本仍在识别时禁用会改数据的截图操作 */
@@ -435,6 +441,21 @@ export function QuestionCard({
             {recropping ? '正在重新获取原题截图…' : '重新获取原题截图'}
           </button>
           <span className="v14-recrop-hint">只重截这道题，不重新解题</span>
+        </div>
+      )}
+
+      {onSolve && (question.sourceImageId || question.trace?.sourceImageId) && (
+        <div className="v14-recrop-row">
+          <button
+            className="btn btn--sm btn--soft"
+            onClick={() => onSolve(question)}
+            disabled={solving || busy}
+            title={busy ? busyHint ?? '识别进行中，完成后再操作' : '调用模型重新求解这道题，更新答案/步骤/知识点；不会改变截图'}
+          >
+            {solving ? <LoaderCircle className="spinner" /> : <Sparkles />}
+            {solving ? '正在重新解题…' : '重新解题'}
+          </button>
+          <span className="v14-recrop-hint">只重解这道题，截图与人工框选保持不变</span>
         </div>
       )}
 

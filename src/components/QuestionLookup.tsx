@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, FileSearch, History, Image as ImageIcon, Pencil, ScanLine, Search, X } from 'lucide-react';
+import {
+  Copy,
+  FileSearch,
+  History,
+  Image as ImageIcon,
+  LoaderCircle,
+  Pencil,
+  ScanLine,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useApp } from '../state/AppStore';
 import { mediaUrl } from '../lib/format';
 import { InlineRichText } from './Formula';
@@ -22,6 +33,7 @@ export function QuestionLookup() {
   const { lookupOpen, closeLookup, openNotebook, focusQuestion, toast } = useApp();
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
+  const [solving, setSolving] = useState(false);
   const [result, setResult] = useState<QuestionLookupResult | null>(null);
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -88,6 +100,23 @@ export function QuestionLookup() {
       toast('success', '识别码已复制', result.code);
     } catch {
       toast('error', '复制失败', result.code);
+    }
+  };
+
+  const solve = async () => {
+    if (!result || solving) return;
+    setSolving(true);
+    setError('');
+    try {
+      const updated = await window.atlas.questions.solve(result.notebookId, [result.question.id]);
+      const question = updated.questions.find((row) => row.id === result.question.id);
+      if (!question) throw new Error('重新解题后没有找到该题，可能已被删除或重新生成');
+      setResult({ ...result, question, updatedAt: updated.updatedAt });
+      toast('success', '已重新解题', `第 ${question.number || '当前'} 题已更新答案、步骤、知识点与公式`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setSolving(false);
     }
   };
 
@@ -223,10 +252,16 @@ export function QuestionLookup() {
               <button className="btn btn--primary" onClick={() => open(true)}>
                 <Pencil /> 打开题目并编辑
               </button>
+              <button className="btn btn--soft" onClick={() => void solve()} disabled={solving}>
+                {solving ? <LoaderCircle className="spinner" /> : <Sparkles />}
+                {solving ? '正在重新解题…' : '重新解题'}
+              </button>
               <button className="btn btn--ghost" onClick={() => open(false)}>
                 <ImageIcon /> 打开题目
               </button>
-              <span className="lookup-hint">打开后可在题目卡上使用「人工框选截图」或「重新获取原题截图」。</span>
+              <span className="lookup-hint">
+                重新解题只更新答案/步骤/知识点，不改截图；打开后还可人工框选或重新获取原题截图。
+              </span>
             </div>
           </div>
         )}

@@ -101,6 +101,7 @@ import { importDemoNotebooks } from './demo';
 import { log } from './logger';
 import { normalizeQuestionCode } from '../../shared/question-code';
 import { findQuestionByCode } from './question-lookup';
+import { solveQuestionsInNotebook } from './question-solve';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Handler = (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown;
@@ -920,6 +921,29 @@ export function registerIpc(): void {
       throw new Error(`单题重截失败：${message}`);
     }
     return saveNotebook(notebook);
+  });
+
+  /**
+   * v1.6.3：识别码定位/题目卡“重新解题”。
+   * 只重算答案、步骤、知识点、公式与解析，不触碰截图、来源图和人工框选结果。
+   */
+  handle(IPC.questionsSolve, async (_event, notebookId: string, questionIds: string[]) => {
+    requireNotebookIdle(notebookId);
+    const notebook = loadNotebookOrThrow(notebookId);
+    const apiKey = getApiKey();
+    if (!apiKey) throw new Error('尚未配置 API Key，无法重新解题');
+    try {
+      const result = await solveQuestionsInNotebook(notebook, questionIds, {
+        solve: (target, question, image) => requestFullSolution(target, image, question, apiKey),
+      });
+      const saved = saveNotebook(result.notebook);
+      log.info(`重新解题：${notebook.name} / ${result.done.join('、')}（截图与人工框选未改动）`);
+      return saved;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      // 失败时不保存任何部分结果，避免只改了一半的答案。
+      throw new Error(`重新解题失败：${message}`);
+    }
   });
 
   /* ---------------- v1.5：人工截图（人工框选 / 确认 / 跳过） ---------------- */

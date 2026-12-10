@@ -1,0 +1,58 @@
+import type { Notebook, QuestionItem, SourceImage } from '../../shared/types';
+
+export interface QuestionSolveDeps {
+  /** 只求解，不应修改截图/来源图/人工框选字段。 */
+  solve: (
+    notebook: Notebook,
+    question: QuestionItem,
+    image: SourceImage,
+  ) => Promise<Partial<QuestionItem> | null>;
+}
+
+export interface QuestionSolveResult {
+  notebook: Notebook;
+  done: string[];
+}
+
+function imageOfQuestion(notebook: Notebook, question: QuestionItem): SourceImage | null {
+  const ids = [question.trace?.sourceImageId, question.sourceImageId].filter(
+    (id): id is string => Boolean(id),
+  );
+  for (const id of ids) {
+    const image = notebook.sourceImages.find((item) => item.id === id);
+    if (image) return image;
+  }
+  return null;
+}
+
+/**
+ * v1.6.3：只重新解题，不改截图。
+ *
+ * 只更新 answer / steps / knowledgePoints / formulas / analysis / source 等解题字段；
+ * 失败时中途不返回部分结果，由调用方决定是否保存。
+ */
+export async function solveQuestionsInNotebook(
+  notebook: Notebook,
+  questionIds: string[],
+  deps: QuestionSolveDeps,
+): Promise<QuestionSolveResult> {
+  const ids = Array.isArray(questionIds)
+    ? [...new Set(questionIds.map((id) => String(id ?? '').trim()).filter(Boolean))].slice(0, 20)
+    : [];
+  if (!ids.length) throw new Error('请选择要重新解题的题目');
+
+  const done: string[] = [];
+  for (const id of ids) {
+    const question = notebook.questions.find((item) => item.id === id);
+    if (!question) throw new Error('题目不存在，可能已被重新生成，请刷新后重试');
+    const image = imageOfQuestion(notebook, question);
+    if (!image) {
+      throw new Error(`第 ${question.number || id} 题没有来源图片，无法重新解题`);
+    }
+    const solved = await deps.solve(notebook, question, image);
+    if (!solved) throw new Error(`第 ${question.number || id} 题重新解题没有返回结果`);
+    Object.assign(question, solved, { answerMissing: false });
+    done.push(question.number || id);
+  }
+  return { notebook, done };
+}

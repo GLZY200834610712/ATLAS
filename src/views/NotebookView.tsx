@@ -112,6 +112,7 @@ export function NotebookView({ id }: { id: string }) {
   const [regenerateOpen, setRegenerateOpen] = useState(false);
   const [imageAction, setImageAction] = useState<ImageAction | null>(null);
   const [recropId, setRecropId] = useState<string | null>(null);
+  const [solveId, setSolveId] = useState<string | null>(null);
   /** v1.5：大量题目/画书/图片时分页渲染，避免一次挂载上千 DOM。 */
   const [visibleQuestions, setVisibleQuestions] = useState<number>(LIMITS.listInitialRows);
   const [visibleHighlights, setVisibleHighlights] = useState<number>(LIMITS.listInitialRows);
@@ -481,6 +482,27 @@ export function NotebookView({ id }: { id: string }) {
       toast('error', '重新获取原题截图失败', cleanError(error));
     } finally {
       setRecropId(null);
+    }
+  };
+
+  /** v1.6.3：只重新解题，不改截图/人工框选。 */
+  const solveQuestion = async (question: QuestionItem) => {
+    if (!notebook || solveId) return;
+    if (!settings?.hasApiKey) {
+      toast('info', '需要先连接大模型', '在设置中填入 API Key 后即可重新解题');
+      navigate({ name: 'settings' });
+      return;
+    }
+    setSolveId(question.id);
+    try {
+      await flushSave();
+      const updated = await window.atlas.questions.solve(notebook.id, [question.id]);
+      adoptNotebook(updated);
+      toast('success', '已重新解题', `第 ${question.number || question.id} 题已更新答案、步骤、知识点与公式`);
+    } catch (error) {
+      toast('error', '重新解题失败', cleanError(error));
+    } finally {
+      setSolveId(null);
     }
   };
 
@@ -1149,6 +1171,8 @@ export function NotebookView({ id }: { id: string }) {
                   }
                   onRecrop={(question) => void recropQuestion(question)}
                   recropping={recropId === question.id}
+                  onSolve={(question) => void solveQuestion(question)}
+                  solving={solveId === question.id}
                   onEditScreenshot={(question) => setScreenshotEditQuestion(question)}
                   busy={taskActive}
                   busyHint={busyText}

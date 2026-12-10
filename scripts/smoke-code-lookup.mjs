@@ -60,6 +60,14 @@ try {
   await page.screenshot({ path: SHOT });
   evidence.checks.push({ name: 'lookup.search', ok: true, detail: code });
 
+  const solveButton = page.getByRole('button', { name: '重新解题' });
+  assert(await solveButton.isVisible(), '识别码结果没有「重新解题」按钮');
+  await solveButton.click();
+  await page.waitForSelector('.lookup-error', { timeout: 15_000 });
+  const solveError = await page.locator('.lookup-error').innerText();
+  assert(/API Key|大模型/.test(solveError), `重新解题失败提示不符合预期：${solveError}`);
+  evidence.checks.push({ name: 'lookup.solve-without-key', ok: true, detail: solveError });
+
   await page.getByRole('button', { name: /打开题目并编辑/ }).click();
   await page.waitForSelector(`#question-${question.id}`, { timeout: 15_000 });
   await page.waitForTimeout(500);
