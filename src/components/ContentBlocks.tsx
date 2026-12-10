@@ -450,12 +450,12 @@ export function QuestionCard({
             className="btn btn--sm btn--soft"
             onClick={() => onSolve(question)}
             disabled={solving || busy}
-            title={busy ? busyHint ?? '识别进行中，完成后再操作' : '调用模型重新求解这道题，更新答案/步骤/知识点；不会改变截图'}
+            title={busy ? busyHint ?? '识别进行中，完成后再操作' : '先打开无框选原图，重新框选后解这一页的题'}
           >
             {solving ? <LoaderCircle className="spinner" /> : <Sparkles />}
             {solving ? '正在重新解题…' : '重新解题'}
           </button>
-          <span className="v14-recrop-hint">只重解这道题，截图与人工框选保持不变</span>
+          <span className="v14-recrop-hint">先重新框选原图，保存后再解题；不会直接拿旧框硬解</span>
         </div>
       )}
 

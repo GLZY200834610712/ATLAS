@@ -934,7 +934,10 @@ export function registerIpc(): void {
     if (!apiKey) throw new Error('尚未配置 API Key，无法重新解题');
     try {
       const result = await solveQuestionsInNotebook(notebook, questionIds, {
-        solve: (target, question, image) => requestFullSolution(target, image, question, apiKey),
+        solve: (target, question, image) =>
+          requestFullSolution(target, image, question, apiKey, {
+            modelImageRelPath: question.image,
+          }),
       });
       const saved = saveNotebook(result.notebook);
       log.info(`重新解题：${notebook.name} / ${result.done.join('、')}（截图与人工框选未改动）`);
@@ -954,7 +957,10 @@ export function registerIpc(): void {
     if (!apiKey) throw new Error('尚未配置 API Key，无法重新解题');
     try {
       const result = await solvePageQuestionsInNotebook(notebook, imageId, {
-        solve: (target, question, image) => requestFullSolution(target, image, question, apiKey),
+        solve: (target, question, image) =>
+          requestFullSolution(target, image, question, apiKey, {
+            modelImageRelPath: question.image,
+          }),
       });
       const saved = saveNotebook(result.notebook);
       log.info(`重新框选后整页解题：${notebook.name} / ${result.done.join('、')}`);

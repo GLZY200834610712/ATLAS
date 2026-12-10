@@ -63,13 +63,19 @@ try {
   const solveButton = page.getByRole('button', { name: '重新解题' });
   assert(await solveButton.isVisible(), '识别码结果没有「重新解题」按钮');
   await solveButton.click();
-  await page.waitForSelector('.lookup-error', { timeout: 15_000 });
-  const solveError = await page.locator('.lookup-error').innerText();
-  assert(/API Key|大模型/.test(solveError), `重新解题失败提示不符合预期：${solveError}`);
-  evidence.checks.push({ name: 'lookup.solve-without-key', ok: true, detail: solveError });
-  const cropSolveButton = page.getByRole('button', { name: '重新框选并解这一页' });
-  assert(await cropSolveButton.isVisible(), '识别码结果没有「重新框选并解这一页」按钮');
-  evidence.checks.push({ name: 'lookup.crop-solve-visible', ok: true, detail: '重新框选并解这一页' });
+  await page.waitForSelector('.manual-crop-sheet', { timeout: 15_000 });
+  const editorText = await page.locator('.manual-crop-sheet').innerText();
+  assert(editorText.includes('人工框选原题截图'), '重新解题没有打开无框选原图编辑器');
+  const initialBoxes = await page.locator('.manual-crop-sheet .manual-crop-box').count();
+  assert(initialBoxes === 0, `重新解题打开时不应带旧框（实际 ${initialBoxes} 个）`);
+  assert(editorText.includes('还没有框'), '重新解题打开时缺少“还没有框”提示');
+  evidence.checks.push({ name: 'lookup.crop-before-solve', ok: true, detail: '无旧框，等待用户重新框选' });
+  await page.locator('.manual-crop-sheet').getByLabel('关闭').click();
+  await page.getByRole('button', { name: '识别码检索' }).click();
+  await page.waitForSelector('.lookup-card');
+  await page.locator('.lookup-input input').fill(code);
+  await page.getByRole('button', { name: '查找' }).click();
+  await page.waitForSelector('.lookup-result', { timeout: 15_000 });
 
   await page.getByRole('button', { name: /打开题目并编辑/ }).click();
   await page.waitForSelector(`#question-${question.id}`, { timeout: 15_000 });

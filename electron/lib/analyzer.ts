@@ -955,8 +955,9 @@ export async function requestFullSolution(
   image: SourceImage,
   question: QuestionItem,
   apiKey: string,
+  options: { modelImageRelPath?: string | null } = {},
 ): Promise<Partial<QuestionItem> | null> {
-  const modelImage = readImageForModel(image.relPath);
+  const modelImage = readImageForModel(options.modelImageRelPath || image.relPath);
   if (!modelImage) throw new Error('来源图片读取失败，无法重新生成解答');
   const settings = getApiSettings();
   const prompt = [
@@ -991,8 +992,18 @@ export async function requestFullSolution(
   notebook.usage.promptTokens += response.usage.promptTokens;
   notebook.usage.completionTokens += response.usage.completionTokens;
   notebook.usage.calls += 1;
-  const parsed = extractJson(response.text) as { question?: unknown; questions?: unknown };
-  const raw = parsed.question ?? (Array.isArray(parsed.questions) ? parsed.questions[0] : null);
+  const parsed = extractJson(response.text) as {
+    question?: unknown;
+    questions?: unknown;
+    answer?: unknown;
+    steps?: unknown;
+    analysis?: unknown;
+  } | null;
+  // 兼容部分模型省略 {"question": ...} 外层、直接返回题目字段的情况。
+  const raw =
+    parsed?.question ??
+    (Array.isArray(parsed?.questions) ? parsed.questions[0] : null) ??
+    (parsed && (parsed.answer != null || parsed.steps != null || parsed.analysis != null) ? parsed : null);
   if (!raw) return null;
   const normalized = normalizeAnalysis(
     { questions: [raw] },

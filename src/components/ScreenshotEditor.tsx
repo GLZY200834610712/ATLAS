@@ -80,12 +80,15 @@ export function ScreenshotEditor({
   onClose,
   onSaved,
   beforeMutate,
+  startBlank = false,
 }: {
   notebook: Notebook;
   question: QuestionItem;
   onClose: () => void;
   onSaved: (notebook: Notebook) => void;
   beforeMutate?: () => Promise<void>;
+  /** 重新解题流程：打开时清空原有自动/人工框，要求用户重新框选。 */
+  startBlank?: boolean;
 }) {
   const { toast, taskOfNotebook } = useApp();
   const activeTask = taskOfNotebook(notebook.id);
@@ -97,6 +100,7 @@ export function ScreenshotEditor({
   );
   const existing = question.trace?.screenshot.manual;
   const initialRegions = useMemo<Rect[]>(() => {
+    if (startBlank) return [];
     const source =
       existing?.regions?.length
         ? existing.regions
@@ -109,7 +113,7 @@ export function ScreenshotEditor({
       const [x, y, w, h] = bbox as BBox;
       return { id: `auto-${index}`, ...clampRect({ x, y, w, h }) };
     });
-  }, [existing?.regions, question.bbox, question.trace?.screenshot.bbox]);
+  }, [existing?.regions, question.bbox, question.trace?.screenshot.bbox, startBlank]);
 
   const [regions, setRegions] = useState<Rect[]>(initialRegions);
   const [selected, setSelected] = useState<string | null>(null);
@@ -117,7 +121,9 @@ export function ScreenshotEditor({
   const [layout, setLayout] = useState<'combined' | 'separate'>(
     existing?.layout === 'separate' ? 'separate' : 'combined',
   );
-  const [useOriginal, setUseOriginal] = useState(Boolean(existing?.useOriginal));
+  const [useOriginal, setUseOriginal] = useState(
+    startBlank ? Boolean(image?.originalRelPath) : Boolean(existing?.useOriginal),
+  );
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [base, setBase] = useState({ w: 0, h: 0 });
