@@ -964,6 +964,9 @@ export function registerIpc(): void {
       });
       const saved = saveNotebook(result.notebook);
       log.info(`重新框选后整页解题：${notebook.name} / ${result.done.join('、')}`);
+      if (result.errors.length > 0) {
+        log.warn(`整页解题部分失败（已保留成功项）：${result.errors.join('；')}`);
+      }
       return saved;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

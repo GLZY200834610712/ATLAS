@@ -901,6 +901,8 @@ export async function requestSubpartSolutions(
       jsonMode: true,
       temperature: 0.15,
       maxTokens: settings.maxTokens,
+      // 解题请求必须拿到新回答：旧缓存可能是模型返回中文键/截断 JSON 的坏结果。
+      noCache: true,
     },
     apiKey,
   );
@@ -966,10 +968,12 @@ export async function requestFullSolution(
     `题目：\n${question.original}`,
     question.options.length ? `选项：\n${question.options.join('\n')}` : '',
     '硬性要求：',
-    '1) answer 给出最终答案；',
-    '2) steps 至少 4 步，每步 {"title":"步骤标题","explanation":"具体公式、代入和变形过程"}；',
-    '3) 给出 knowledge_points 与 formulas；',
-    '只输出 JSON：{"question":{...与正常识别相同的字段...}}',
+    '1) 必须使用英文 JSON 键名，禁止使用“题号/题目/选项/答案/步骤/知识点”等中文键；',
+    '2) answer 给出最终答案；',
+    '3) steps 至少 4 步，每步 {"title":"步骤标题","explanation":"具体公式、代入和变形过程"}；',
+    '4) options 是字符串数组；knowledge_points 是字符串或 {name,explanation} 数组；formulas 是字符串或 {name,latex,plain} 数组；',
+    '严格只输出下面结构的 JSON，不要 markdown 代码块：',
+    '{"question":{"number":"题号","original":"完整题干","options":["A. ..."],"answer":"最终答案","steps":[{"title":"...","explanation":"..."}],"knowledge_points":["..."],"formulas":["..."],"analysis":"解析"}}',
   ]
     .filter(Boolean)
     .join('\n');

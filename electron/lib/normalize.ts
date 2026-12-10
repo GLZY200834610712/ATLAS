@@ -134,9 +134,12 @@ function normalizeSteps(raw: unknown): QuestionStep[] {
       }
       if (!step || typeof step !== 'object') return null;
       const title =
-        str(step.title ?? step.name, 160) ||
+        str(step.title ?? step.name ?? step['标题'], 160) ||
         (Number(step.step) > 0 ? `第 ${Number(step.step)} 步` : '步骤');
-      const explanation = str(step.explanation ?? step.detail ?? step.content, 3000);
+      const explanation = str(
+        step.explanation ?? step.detail ?? step.content ?? step['说明'] ?? step['解析'],
+        3000,
+      );
       if (!title && !explanation) return null;
       return { id: randomUUID(), title: title || '步骤', explanation };
     })
@@ -186,6 +189,24 @@ function normalizeFormulas(raw: unknown): FormulaItem[] {
     .filter((formula): formula is FormulaItem => Boolean(formula));
 }
 
+/** 兼容模型偶尔使用中文键名的解题响应（如「题号」「题目」「选项」）。 */
+function optionsOf(entry: Record<string, unknown>): string[] {
+  const raw = entry.options ?? entry.choices ?? entry['选项'];
+  if (Array.isArray(raw)) {
+    return raw.map((option) => str(option, 1000)).filter(Boolean).slice(0, 12);
+  }
+  if (raw && typeof raw === 'object') {
+    return Object.entries(raw as Record<string, unknown>)
+      .map(([label, value]) => {
+        const text = str(value, 1000);
+        return text ? `${label.toUpperCase()}. ${text}` : '';
+      })
+      .filter(Boolean)
+      .slice(0, 12);
+  }
+  return [];
+}
+
 function normalizeQuestions(raw: unknown, context: NormalizeContext): QuestionItem[] {
   if (!Array.isArray(raw)) return [];
   const questions: QuestionItem[] = [];
@@ -195,15 +216,16 @@ function normalizeQuestions(raw: unknown, context: NormalizeContext): QuestionIt
     /听力|listening/i.test(`${context.notebook.name ?? ''} ${context.notebook.analysisNote ?? ''}`);
   for (const entry of raw.slice(0, LIMITS.questionsPerPage)) {
     if (!entry || typeof entry !== 'object') continue;
-    const original = str(entry.original ?? entry.stem ?? entry.question, 6000);
+    const original = str(
+      entry.original ?? entry.stem ?? entry.question ?? entry['题目'] ?? entry['题干'],
+      6000,
+    );
     if (!original) continue;
-    const rawNumber = str(entry.number ?? entry.index, 40);
+    const rawNumber = str(entry.number ?? entry.index ?? entry['题号'], 40);
     // v1.5：题号被遮挡/缺失时如实标记（number 仍保留兜底序号，避免破坏旧字段）。
     const numberMissing = !rawNumber || entry.number_missing === true || entry.numberMissing === true;
-    const options = Array.isArray(entry.options)
-      ? entry.options.map((option: unknown) => str(option, 1000)).filter(Boolean).slice(0, 12)
-      : [];
-    const page = pageOf(entry.page) ?? context.suggestedPage;
+    const options = optionsOf(entry);
+    const page = pageOf(entry.page ?? entry['页码']) ?? context.suggestedPage;
     // v1.4：层级与标记字段（旧模型没有这些字段时为 null，不影响 1.3.0 行为）。
     const parentNumberRaw = str(entry.parent_number ?? entry.parentNumber, 40);
     const parentNumber = parentNumberRaw ? (mainNumberOf(parentNumberRaw) ?? parentNumberRaw) : null;
@@ -249,17 +271,21 @@ function normalizeQuestions(raw: unknown, context: NormalizeContext): QuestionIt
       ...(numberMissing ? { numberMissing: true } : {}),
       markBBox,
       page,
-      type: str(entry.type ?? entry.kind, 80) || '题目',
+      type: str(entry.type ?? entry.kind ?? entry['题型'], 80) || '题目',
       original,
       options,
-      answer: str(entry.answer ?? entry.content, 3000),
-      steps: normalizeSteps(entry.steps ?? entry.solution_steps ?? entry.solution),
-      knowledgePoints: normalizeKnowledge(entry.knowledge_points ?? entry.knowledgePoints ?? entry.points),
-      formulas: normalizeFormulas(entry.formulas ?? entry.formula),
-      source: str(entry.source ?? entry.answer_source ?? entry.evidence, 2000),
+      answer: str(entry.answer ?? entry.content ?? entry['答案'], 3000),
+      steps: normalizeSteps(
+        entry.steps ?? entry.solution_steps ?? entry.solution ?? entry['步骤'],
+      ),
+      knowledgePoints: normalizeKnowledge(
+        entry.knowledge_points ?? entry.knowledgePoints ?? entry.points ?? entry['知识点'],
+      ),
+      formulas: normalizeFormulas(entry.formulas ?? entry.formula ?? entry['公式']),
+      source: str(entry.source ?? entry.answer_source ?? entry.evidence ?? entry['出处'], 2000),
       sourceQuote: str(entry.source_quote ?? entry.sourceQuote ?? entry.quote, 2000),
       sourceBbox: bboxOf(entry.source_bbox ?? entry.sourceBbox),
-      analysis: str(entry.analysis ?? entry.explanation, 3000),
+      analysis: str(entry.analysis ?? entry.explanation ?? entry['解析'], 3000),
       image: null,
       sourceImageId: context.sourceImageId,
       bbox: bboxOf(entry.bbox),
