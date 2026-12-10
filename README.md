@@ -18,7 +18,7 @@ ATLAS 是一个本地优先的 Windows 学习工具：把教材、练习册、�
 4. Word 报告功能需要本机安装 Microsoft Word；
 5. API Key 需在 ATLAS「设置」中自行填写，不会随安装包分发。
 
-> ZIP SHA256：`20EE6CEF43A33D4608323150A16D793ECD88C4FB16FAECDE10DC67444AA19B3B`
+> ZIP SHA256：`3B75D3F774A941CB2A36984AB18622175508740E88958580E108D8D55386A429`
 
 ## 功能
 
@@ -80,6 +80,7 @@ assets/brand/    品牌母版与导出资源
 ## License
 
 MIT，见 [LICENSE](LICENSE)。
+
 
 
 
