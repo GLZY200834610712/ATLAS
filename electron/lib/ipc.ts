@@ -101,7 +101,7 @@ import { importDemoNotebooks } from './demo';
 import { log } from './logger';
 import { normalizeQuestionCode } from '../../shared/question-code';
 import { findQuestionByCode } from './question-lookup';
-import { solveQuestionsInNotebook } from './question-solve';
+import { solvePageQuestionsInNotebook, solveQuestionsInNotebook } from './question-solve';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Handler = (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown;
@@ -943,6 +943,25 @@ export function registerIpc(): void {
       const message = error instanceof Error ? error.message : String(error);
       // 失败时不保存任何部分结果，避免只改了一半的答案。
       throw new Error(`重新解题失败：${message}`);
+    }
+  });
+
+  /** v1.6.3：重新框选后，按来源页批量重解这一页的题。 */
+  handle(IPC.questionsSolvePage, async (_event, notebookId: string, imageId: string) => {
+    requireNotebookIdle(notebookId);
+    const notebook = loadNotebookOrThrow(notebookId);
+    const apiKey = getApiKey();
+    if (!apiKey) throw new Error('尚未配置 API Key，无法重新解题');
+    try {
+      const result = await solvePageQuestionsInNotebook(notebook, imageId, {
+        solve: (target, question, image) => requestFullSolution(target, image, question, apiKey),
+      });
+      const saved = saveNotebook(result.notebook);
+      log.info(`重新框选后整页解题：${notebook.name} / ${result.done.join('、')}`);
+      return saved;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`整页重新解题失败：${message}`);
     }
   });
 

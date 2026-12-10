@@ -94,6 +94,7 @@ export function NotebookView({ id }: { id: string }) {
     dismissTask,
     focusQuestionId,
     focusQuestionEdit,
+    focusQuestionCropSolve,
     clearFocusQuestion,
   } = useApp();
   const [notebook, setNotebook] = useState<Notebook | null>(null);
@@ -113,6 +114,8 @@ export function NotebookView({ id }: { id: string }) {
   const [imageAction, setImageAction] = useState<ImageAction | null>(null);
   const [recropId, setRecropId] = useState<string | null>(null);
   const [solveId, setSolveId] = useState<string | null>(null);
+  const pendingPageSolve = useRef<{ imageId: string } | null>(null);
+  const [pageSolving, setPageSolving] = useState(false);
   /** v1.5：大量题目/画书/图片时分页渲染，避免一次挂载上千 DOM。 */
   const [visibleQuestions, setVisibleQuestions] = useState<number>(LIMITS.listInitialRows);
   const [visibleHighlights, setVisibleHighlights] = useState<number>(LIMITS.listInitialRows);
@@ -137,6 +140,13 @@ export function NotebookView({ id }: { id: string }) {
     setTab('questions');
     setVisibleQuestions((count) => Math.max(count, index + 10));
     if (focusQuestionEdit) setEditing(true);
+    if (focusQuestionCropSolve) {
+      const imageId = notebook.questions[index].trace?.sourceImageId ?? notebook.questions[index].sourceImageId;
+      if (imageId) {
+        pendingPageSolve.current = { imageId };
+        setScreenshotEditQuestion(notebook.questions[index]);
+      }
+    }
     const timer = window.setTimeout(() => {
       const element = document.getElementById(`question-${focusQuestionId}`);
       if (!element) return;
@@ -146,7 +156,7 @@ export function NotebookView({ id }: { id: string }) {
       clearFocusQuestion();
     }, 180);
     return () => window.clearTimeout(timer);
-  }, [focusQuestionId, notebook, id, focusQuestionEdit, clearFocusQuestion]);
+  }, [focusQuestionId, notebook, id, focusQuestionEdit, focusQuestionCropSolve, clearFocusQuestion]);
 
   useEffect(() => {
     let alive = true;
@@ -503,6 +513,20 @@ export function NotebookView({ id }: { id: string }) {
       toast('error', '重新解题失败', cleanError(error));
     } finally {
       setSolveId(null);
+    }
+  };
+
+  /** v1.6.3：重新框选保存后，解这一页全部题目。 */
+  const solvePageAfterCrop = async (updated: Notebook, imageId: string) => {
+    setPageSolving(true);
+    try {
+      const solved = await window.atlas.questions.solvePage(updated.id, imageId);
+      adoptNotebook(solved);
+      toast('success', '这一页已重新解题', '框选截图已保留，本页题目的答案、步骤、知识点与公式已更新');
+    } catch (error) {
+      toast('error', '整页重新解题失败', cleanError(error));
+    } finally {
+      setPageSolving(false);
     }
   };
 
@@ -1138,7 +1162,9 @@ export function NotebookView({ id }: { id: string }) {
             <div className="question-list">
               <div className="question-list__head">
                 <span>共 {notebook.questions.length} 道题 · 按页码排序</span>
-                <span className="muted tiny">每题包含原题、步骤说明、知识点与公式</span>
+                <span className="muted tiny">
+                  {pageSolving ? '正在按新框选重新解这一页…' : '每题包含原题、步骤说明、知识点与公式'}
+                </span>
               </div>
               {notebook.kind === 'english' && (stats?.missingAnswers ?? 0) > 0 && (
                 <div className="crop-warning" style={{ marginBottom: 12 }}>
@@ -1532,10 +1558,16 @@ export function NotebookView({ id }: { id: string }) {
         <ScreenshotEditor
           notebook={notebook}
           question={screenshotEditQuestion}
-          onClose={() => setScreenshotEditQuestion(null)}
+          onClose={() => {
+            pendingPageSolve.current = null;
+            setScreenshotEditQuestion(null);
+          }}
           onSaved={(updated) => {
             adoptNotebook(updated);
             setScreenshotEditQuestion(null);
+            const pending = pendingPageSolve.current;
+            pendingPageSolve.current = null;
+            if (pending) void solvePageAfterCrop(updated, pending.imageId);
           }}
           beforeMutate={flushSave}
         />

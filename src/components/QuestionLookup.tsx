@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Copy,
+  Crop,
   FileSearch,
   History,
   Image as ImageIcon,
@@ -91,6 +92,14 @@ export function QuestionLookup() {
     openNotebook(result.notebookId);
     closeLookup();
     toast('info', edit ? '已定位到题目，可直接修改' : '已定位到题目', `${result.question.number || '题目'} · ${result.code}`);
+  };
+
+  const openCropSolve = () => {
+    if (!result) return;
+    focusQuestion(result.question.id, false, true);
+    openNotebook(result.notebookId);
+    closeLookup();
+    toast('info', '已打开重新框选', '保存框选后，将重新解这一页的全部题目');
   };
 
   const copy = async () => {
@@ -256,11 +265,14 @@ export function QuestionLookup() {
                 {solving ? <LoaderCircle className="spinner" /> : <Sparkles />}
                 {solving ? '正在重新解题…' : '重新解题'}
               </button>
+              <button className="btn btn--ghost" onClick={openCropSolve}>
+                <Crop /> 重新框选并解这一页
+              </button>
               <button className="btn btn--ghost" onClick={() => open(false)}>
                 <ImageIcon /> 打开题目
               </button>
               <span className="lookup-hint">
-                重新解题只更新答案/步骤/知识点，不改截图；打开后还可人工框选或重新获取原题截图。
+                「重新解题」只更新单题答案/步骤/知识点；「重新框选并解这一页」会先打开框选，保存后重解这一页全部题目。
               </span>
             </div>
           </div>

@@ -62,6 +62,8 @@ const api: AtlasApi = {
     lookup: (code: string) => ipcRenderer.invoke(IPC.questionsLookup, code),
     solve: (notebookId: string, questionIds: string[]) =>
       ipcRenderer.invoke(IPC.questionsSolve, notebookId, questionIds),
+    solvePage: (notebookId: string, imageId: string) =>
+      ipcRenderer.invoke(IPC.questionsSolvePage, notebookId, imageId),
     recrop: (notebookId: string, questionId: string) =>
       ipcRenderer.invoke(IPC.questionsRecrop, notebookId, questionId),
     resolveScope: (notebookId: string, input) =>

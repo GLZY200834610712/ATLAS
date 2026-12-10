@@ -56,3 +56,18 @@ export async function solveQuestionsInNotebook(
   }
   return { notebook, done };
 }
+
+/** v1.6.3：重新框选某页后，解这一页上的全部题目（按来源图归属）。 */
+export async function solvePageQuestionsInNotebook(
+  notebook: Notebook,
+  imageId: string,
+  deps: QuestionSolveDeps,
+): Promise<QuestionSolveResult> {
+  const id = String(imageId ?? '').trim();
+  if (!id) throw new Error('缺少来源图片 ID');
+  const questionIds = notebook.questions
+    .filter((question) => question.trace?.sourceImageId === id || question.sourceImageId === id)
+    .map((question) => question.id);
+  if (!questionIds.length) throw new Error('这一页还没有可重新解题的题目');
+  return solveQuestionsInNotebook(notebook, questionIds, deps);
+}

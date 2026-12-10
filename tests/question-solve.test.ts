@@ -3,7 +3,10 @@
  */
 import type { TestContext } from './helpers';
 import type { Notebook, QuestionItem } from '../shared/types';
-import { solveQuestionsInNotebook } from '../electron/lib/question-solve';
+import {
+  solvePageQuestionsInNotebook,
+  solveQuestionsInNotebook,
+} from '../electron/lib/question-solve';
 
 function makeNotebook(): Notebook {
   const question = {
@@ -99,4 +102,19 @@ export default async function run(t: TestContext): Promise<void> {
   }
   t.eq(partialFailed, true, '模型失败应抛错');
   t.eq(partial.questions[0].answer, oldAnswer, '失败时不应留下部分答案');
+
+  t.section('重新框选后：按来源页批量重新解题');
+  const page = makeNotebook();
+  const second = JSON.parse(JSON.stringify(page.questions[0]));
+  second.id = 'q-2';
+  second.number = '8';
+  second.sourceImageId = 'img-1';
+  second.trace.sourceImageId = 'img-1';
+  page.questions.push(second);
+  const pageDone = await solvePageQuestionsInNotebook(page, 'img-1', {
+    solve: async (_target, question) => ({ answer: `已解 ${question.number}` }),
+  });
+  t.eq(pageDone.done.length, 2, '应解这一页的 2 道题');
+  t.eq(pageDone.notebook.questions[0].answer, '已解 7', '第一题已更新');
+  t.eq(pageDone.notebook.questions[1].answer, '已解 8', '第二题已更新');
 }

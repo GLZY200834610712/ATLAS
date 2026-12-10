@@ -62,6 +62,7 @@ export const IPC = {
   learningDeactivate: 'learning:deactivate',
   questionsRecrop: 'questions:recrop',
   questionsSolve: 'questions:solve',
+  questionsSolvePage: 'questions:solve-page',
   questionsLookup: 'questions:lookup',
   questionsResolveScope: 'questions:resolve-scope',
   validationRebuildDebug: 'validation:rebuild-debug',
@@ -158,6 +159,8 @@ export interface AtlasApi {
     lookup(code: string): Promise<QuestionLookupResult | null>;
     /** v1.6.3：只重新解题（答案/步骤/知识点/公式），不改变截图与来源图。 */
     solve(notebookId: string, questionIds: string[]): Promise<Notebook>;
+    /** v1.6.3：重新框选后，解该来源页上的全部题目。 */
+    solvePage(notebookId: string, imageId: string): Promise<Notebook>;
     /** v1.4：对单道题重新执行截图恢复（多级恢复引擎）。 */
     recrop(notebookId: string, questionId: string): Promise<Notebook>;
     /** v1.4：用户确认"标记范围不确定"题组要执行的子题。 */

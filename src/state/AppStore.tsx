@@ -56,7 +56,8 @@ interface AppContextValue {
   closeLookup: () => void;
   focusQuestionId: string | null;
   focusQuestionEdit: boolean;
-  focusQuestion: (questionId: string, edit?: boolean) => void;
+  focusQuestionCropSolve: boolean;
+  focusQuestion: (questionId: string, edit?: boolean, cropSolve?: boolean) => void;
   clearFocusQuestion: () => void;
   toast: (
     kind: ToastKind,
@@ -133,6 +134,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [lookupOpen, setLookupOpen] = useState(false);
   const [focusQuestionId, setFocusQuestionId] = useState<string | null>(null);
   const [focusQuestionEdit, setFocusQuestionEdit] = useState(false);
+  const [focusQuestionCropSolve, setFocusQuestionCropSolve] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [confirmState, setConfirmState] = useState<{
     options: ConfirmOptions;
@@ -254,13 +256,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setView({ name: 'notebook', id });
   }, []);
 
-  const focusQuestion = useCallback((questionId: string, edit = false) => {
+  const focusQuestion = useCallback((questionId: string, edit = false, cropSolve = false) => {
     setFocusQuestionId(questionId);
     setFocusQuestionEdit(edit);
+    setFocusQuestionCropSolve(cropSolve);
   }, []);
   const clearFocusQuestion = useCallback(() => {
     setFocusQuestionId(null);
     setFocusQuestionEdit(false);
+    setFocusQuestionCropSolve(false);
   }, []);
 
   useEffect(() => {
@@ -506,6 +510,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     closeLookup: () => setLookupOpen(false),
     focusQuestionId,
     focusQuestionEdit,
+    focusQuestionCropSolve,
     focusQuestion,
     clearFocusQuestion,
     toast,

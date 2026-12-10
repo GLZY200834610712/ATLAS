@@ -67,6 +67,9 @@ try {
   const solveError = await page.locator('.lookup-error').innerText();
   assert(/API Key|大模型/.test(solveError), `重新解题失败提示不符合预期：${solveError}`);
   evidence.checks.push({ name: 'lookup.solve-without-key', ok: true, detail: solveError });
+  const cropSolveButton = page.getByRole('button', { name: '重新框选并解这一页' });
+  assert(await cropSolveButton.isVisible(), '识别码结果没有「重新框选并解这一页」按钮');
+  evidence.checks.push({ name: 'lookup.crop-solve-visible', ok: true, detail: '重新框选并解这一页' });
 
   await page.getByRole('button', { name: /打开题目并编辑/ }).click();
   await page.waitForSelector(`#question-${question.id}`, { timeout: 15_000 });
