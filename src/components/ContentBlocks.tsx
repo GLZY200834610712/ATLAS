@@ -259,6 +259,8 @@ export function QuestionCard({
   recropping = false,
   onSolve,
   solving = false,
+  onSolvePage,
+  pageSolving = false,
   onEditScreenshot,
   busy = false,
   busyHint,
@@ -277,6 +279,9 @@ export function QuestionCard({
   onSolve?: (question: QuestionItem) => void;
   /** 这道题正在重新解题 */
   solving?: boolean;
+  /** v1.6.3：按这道题的来源页重新解整页（使用当前已保存的框选） */
+  onSolvePage?: (question: QuestionItem) => void;
+  pageSolving?: boolean;
   /** v1.5：打开人工截图编辑器（原图框选并绑定本题） */
   onEditScreenshot?: (question: QuestionItem) => void;
   /** v1.5.1：笔记本仍在识别时禁用会改数据的截图操作 */
@@ -456,6 +461,21 @@ export function QuestionCard({
             {solving ? '正在重新解题…' : '重新解题'}
           </button>
           <span className="v14-recrop-hint">先重新框选原图，保存后再解题；不会直接拿旧框硬解</span>
+        </div>
+      )}
+
+      {onSolvePage && (question.sourceImageId || question.trace?.sourceImageId) && (
+        <div className="v14-recrop-row">
+          <button
+            className="btn btn--sm btn--ghost"
+            onClick={() => onSolvePage(question)}
+            disabled={pageSolving || busy}
+            title="用当前已保存的框选，重新解这一页的全部题目"
+          >
+            {pageSolving ? <LoaderCircle className="spinner" /> : <Sparkles />}
+            {pageSolving ? '正在解这一页…' : '重新解这一页'}
+          </button>
+          <span className="v14-recrop-hint">使用当前框选与来源页，重新生成答案</span>
         </div>
       )}
 

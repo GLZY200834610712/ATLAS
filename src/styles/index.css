@@ -3836,6 +3836,34 @@ a {
   color: var(--ink-3);
   padding: 0 2px;
 }
+.page-solve-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.page-solve-banner > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+.page-solve-banner > span {
+  flex: 1;
+  min-width: 220px;
+}
+.page-solve-banner .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 .question-card {
   padding: 20px 22px;
 }

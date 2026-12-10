@@ -115,6 +115,7 @@ export function NotebookView({ id }: { id: string }) {
   const [recropId, setRecropId] = useState<string | null>(null);
   const pendingPageSolve = useRef<{ imageId: string } | null>(null);
   const [pageSolving, setPageSolving] = useState(false);
+  const [pageSolveReady, setPageSolveReady] = useState<{ imageId: string; page: number | null } | null>(null);
   /** v1.5：大量题目/画书/图片时分页渲染，避免一次挂载上千 DOM。 */
   const [visibleQuestions, setVisibleQuestions] = useState<number>(LIMITS.listInitialRows);
   const [visibleHighlights, setVisibleHighlights] = useState<number>(LIMITS.listInitialRows);
@@ -517,6 +518,22 @@ export function NotebookView({ id }: { id: string }) {
     } finally {
       setPageSolving(false);
     }
+  };
+
+  const solvePageForQuestion = (question: QuestionItem) => {
+    if (!notebook || pageSolving) return;
+    const imageId = question.trace?.sourceImageId ?? question.sourceImageId;
+    if (!imageId) {
+      toast('info', '这道题没有来源图片', '无法按页重新解题');
+      return;
+    }
+    if (!settings?.hasApiKey) {
+      toast('info', '需要先连接大模型', '在设置中填入 API Key 后即可重新解题');
+      navigate({ name: 'settings' });
+      return;
+    }
+    setPageSolveReady(null);
+    void solvePageAfterCrop(notebook, imageId);
   };
 
   const scopeResolved = (updated: Notebook, summary: ScopeResolvedSummary) => {
@@ -1149,6 +1166,28 @@ export function NotebookView({ id }: { id: string }) {
         {tab === 'questions' && (
           notebook.questions.length ? (
             <div className="question-list">
+              {pageSolveReady && (
+                <div className="page-solve-banner">
+                  <Sparkles />
+                  <span>
+                    第 {pageSolveReady.page ?? '当前'} 页框选已保存，是否用新框选重新生成这一页答案？
+                  </span>
+                  <button
+                    className="btn btn--sm btn--primary"
+                    onClick={() => {
+                      const target = pageSolveReady;
+                      setPageSolveReady(null);
+                      void solvePageAfterCrop(notebook, target.imageId);
+                    }}
+                    disabled={pageSolving}
+                  >
+                    {pageSolving ? '正在解这一页…' : '重新解这一页'}
+                  </button>
+                  <button className="icon-btn" onClick={() => setPageSolveReady(null)} aria-label="关闭提示">
+                    <X />
+                  </button>
+                </div>
+              )}
               <div className="question-list__head">
                 <span>共 {notebook.questions.length} 道题 · 按页码排序</span>
                 <span className="muted tiny">
@@ -1187,6 +1226,8 @@ export function NotebookView({ id }: { id: string }) {
                   onRecrop={(question) => void recropQuestion(question)}
                   recropping={recropId === question.id}
                   onSolve={openCropSolve}
+                  onSolvePage={(question) => solvePageForQuestion(question)}
+                  pageSolving={pageSolving}
                   onEditScreenshot={(question) => {
                     pendingPageSolve.current = null;
                     setScreenshotEditQuestion(question);
@@ -1559,7 +1600,16 @@ export function NotebookView({ id }: { id: string }) {
             setScreenshotEditQuestion(null);
             const pending = pendingPageSolve.current;
             pendingPageSolve.current = null;
-            if (pending) void solvePageAfterCrop(updated, pending.imageId);
+            if (pending) {
+              void solvePageAfterCrop(updated, pending.imageId);
+            } else {
+              const question = updated.questions.find((row) => row.id === screenshotEditQuestion.id);
+              const imageId = question?.trace?.sourceImageId ?? question?.sourceImageId;
+              if (imageId) {
+                setPageSolveReady({ imageId, page: question?.page ?? null });
+                toast('success', '框选已保存', '可点上方「重新解这一页」生成答案');
+              }
+            }
           }}
           beforeMutate={flushSave}
         />
