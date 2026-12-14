@@ -231,9 +231,13 @@ async function dismissToasts() {
 async function main() {
   /* ---------------------------- 1. 隔离环境 ---------------------------- */
   fs.rmSync(SMOKE_ROOT, { recursive: true, force: true });
-  fs.rmSync(SHOT_DIR, { recursive: true, force: true });
-  fs.rmSync(COPY_DIR, { recursive: true, force: true });
+  // v1.7.2：只清理本脚本生成的 PNG 截图，保留 `预览/` 下人工/Word 导出的 PDF 样本
+  // （此前整目录删除会连带删掉 `ui-exam.pdf`/`real-progressive.pdf`）。
   fs.mkdirSync(SHOT_DIR, { recursive: true });
+  for (const name of fs.readdirSync(SHOT_DIR)) {
+    if (name.toLowerCase().endsWith('.png')) fs.rmSync(path.join(SHOT_DIR, name), { force: true });
+  }
+  fs.rmSync(COPY_DIR, { recursive: true, force: true });
   fs.mkdirSync(COPY_DIR, { recursive: true });
   for (const rel of [
     'manifest.json',
@@ -611,7 +615,10 @@ async function main() {
       setType: { set: setById.get('a1b2c3d4e5f8')?.questionType ?? null, cleared: clearById.get('a1b2c3d4e5f8')?.questionType ?? null },
     },
     english: { file: englishName, bytes: englishDoc.bytes },
-    screenshots: fs.readdirSync(SHOT_DIR),
+    screenshots: fs
+      .readdirSync(SHOT_DIR)
+      .filter((name) => name.toLowerCase().endsWith('.png'))
+      .sort(),
   };
 }
 
