@@ -32,7 +32,7 @@ import {
   toExamQuestion,
 } from '../electron/lib/export-paper';
 import { questionCode } from '../shared/question-code';
-import { classifyQuestion } from '../shared/question-type';
+import { classifyQuestion, planCategorySelection } from '../shared/question-type';
 import type { QuestionCategory } from '../shared/types';
 
 const DATA_ROOT = fixturePath('data');
@@ -463,6 +463,30 @@ export default async function run(t: TestContext): Promise<void> {
     );
     t.eq(sanitizeExamText('解：由已知得 $x=1$。'), '', '行首「解：」解题块仍删除');
     t.eq(sanitizeExamText('答：______'), '', '行首「答：」答题空位仍删除');
+    // v1.7.2：扩展答案侧标签与「正确答案是 A」类行内答案；截断后清理残留空括号
+    t.eq(sanitizeExamText('正确答案是 A。'), '', '行内「正确答案是 A」整行删除');
+    t.eq(sanitizeExamText('求导数。\n正确答案是 B'), '求导数。', '「正确答案是 B」行删除而保留题干行');
+    t.eq(sanitizeExamText('正确选项是 C'), '', '「正确选项是 C」删除');
+    t.eq(sanitizeExamText('正确选项：D'), '', '「正确选项：D」删除');
+    t.eq(sanitizeExamText('分析：使用洛必达法则。'), '', '行首「分析：」删除');
+    t.eq(sanitizeExamText('思路：先求导再代值'), '', '行首「思路：」删除');
+    t.eq(sanitizeExamText('考点：导数的几何意义'), '', '行首「考点：」删除');
+    t.eq(sanitizeExamText('点评：注意定义域'), '', '行首「点评：」删除');
+    t.eq(
+      sanitizeExamText('请分析：该函数的单调性。'),
+      '请分析：该函数的单调性。',
+      '题干中的「请分析：」不删除（只处理行首答案侧标签）',
+    );
+    t.eq(
+      sanitizeExamText('下列说法正确的是（答案：B）。'),
+      '下列说法正确的是',
+      '题干内嵌「（答案：B）」截断并清理残留空括号',
+    );
+    t.eq(
+      sanitizeExamText('答：为什么函数在 x=0 处连续？答案：A'),
+      '答：为什么函数在 x=0 处连续？',
+      '题干式行保留，但同一行后面的答案标记仍被截断',
+    );
 
     t.section('0.1 白名单构造器：试卷题目只含考试字段');
     const fullQuestion = { ...questionById.get('q-solution-1'), questionType: 'solution', questionTypeSource: 'user' };
@@ -492,6 +516,52 @@ export default async function run(t: TestContext): Promise<void> {
       classifyQuestion(constructed).source,
       'user',
       '白名单构造后的题目仍能识别 user 人工确认来源（报告与试卷分类优先级一致）',
+    );
+    // v1.7.2（K6）：白名单保留 parentQuestionId，仅靠它关联的题组在试卷规划中也能成组
+    const parentOnlyBase = questionById.get('q-solution-1');
+    const parentOnlyRoot = toExamQuestion({
+      ...parentOnlyBase,
+      id: 'parent-root',
+      number: '5',
+      parentNumber: null,
+      subpart: null,
+      parentQuestionId: null,
+      page: 8,
+      type: '解答题',
+      original: '仅靠 parentQuestionId 关联的父题',
+    });
+    const parentOnlyA = toExamQuestion({
+      ...parentOnlyBase,
+      id: 'parent-only-a',
+      number: '5 (1)',
+      parentNumber: null,
+      subpart: '1',
+      parentQuestionId: 'parent-root',
+      page: 8,
+      type: '解答题',
+      original: '仅靠 parentQuestionId 关联的题 A',
+    });
+    const parentOnlyB = toExamQuestion({
+      ...parentOnlyBase,
+      id: 'parent-only-b',
+      number: '5 (2)',
+      parentNumber: null,
+      subpart: '2',
+      parentQuestionId: 'parent-root',
+      page: 8,
+      type: '解答题',
+      original: '仅靠 parentQuestionId 关联的题 B',
+    });
+    t.eq(parentOnlyA.parentQuestionId, 'parent-root', '白名单保留 parentQuestionId');
+    const parentOnlyPlan = planCategorySelection(
+      [parentOnlyB as any, parentOnlyRoot as any, parentOnlyA as any],
+      ['solution'],
+    );
+    t.eq(parentOnlyPlan.selectedGroups.length, 1, '仅靠 parentQuestionId 关联的父题+两小题在试卷规划中合并为 1 个题组');
+    t.eq(
+      parentOnlyPlan.selectedQuestions.map((item) => item.id),
+      ['parent-root', 'parent-only-a', 'parent-only-b'],
+      'parentQuestionId 题组按题号/子题号顺序整体进入试卷，不拆散',
     );
 
     t.section('0.2 答题空间行数（契约 §2.3.3 表）');

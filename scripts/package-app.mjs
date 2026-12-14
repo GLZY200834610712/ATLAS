@@ -19,7 +19,7 @@ fs.writeFileSync(
     {
       name: 'atlas',
       productName: 'ATLAS',
-      version: '1.7.1',
+      version: '1.7.2',
       description: 'ATLAS · 把纸张，变成脉络。拍照笔记 / 理科题目 / 英语题 → Word 笔记与思维导图',
       main: 'main.cjs',
       author: 'ATLAS',
@@ -46,7 +46,7 @@ const paths = await packager({
   out,
   name: 'ATLAS',
   executableName: 'ATLAS',
-  appVersion: '1.7.1',
+  appVersion: '1.7.2',
   platform: 'win32',
   arch: 'x64',
   electronZipDir: 'E:\\ATLAS\\07-下载',

@@ -8,7 +8,7 @@
  * - 题组分组：parentQuestionId、同页 parentNumber、结构化父题号跨相邻页、
  *   同页同号重复题不合并、组内混合题型 → uncertain；
  * - planCategorySelection 过滤 / 按题组计数 / 空题型 / uncertainGroups；
- * - 原始顺序稳定；applyCategoryOverrides 写入字段；
+ * - groupQuestions 保持源顺序；planCategorySelection 按原页码→题号→子题号排序（v1.7.2）；applyCategoryOverrides 写入字段；
  * - 识别码不因分组/排序变化（对比 shared/question-code）。
  */
 
@@ -26,6 +26,7 @@ import {
   describeCategories,
   groupQuestions,
   isQuestionCategory,
+  naturalCompare,
   normalizeCategory,
   normalizeCategoryList,
   planCategorySelection,
@@ -276,6 +277,61 @@ export default async function run(t: TestContext): Promise<void> {
     ['o0', 'o1', 'o3', 'o2'],
     '选中题目展平后仍保持 notebook.questions 原始顺序',
   );
+
+  /* ------------------------------------------------------------------ */
+  t.section('文档阅读顺序：planCategorySelection 按原页码 → 题号 → 子题号排序（v1.7.2）');
+  t.eq(naturalCompare('2', '10'), -1, '自然排序：2 < 10');
+  t.eq(naturalCompare('1.9', '1.17'), -1, '自然排序：1.9 < 1.17');
+  t.eq(naturalCompare('1.18 (4)', '1.18 (1)'), 1, '自然排序：1.18 (1) < 1.18 (4)');
+  const shuffled = [
+    q({ id: 'd-late', number: '5', page: 2, type: '解答题', original: '第 5 题' }),
+    q({ id: 'd-b2', number: '2 (2)', parentNumber: '2', subpart: '2', page: 1, type: '解答题', original: '第 2 题 (2)' }),
+    q({ id: 'd-a', number: '3', page: 1, type: '填空题', original: '第 3 题 ______' }),
+    q({ id: 'd-b1', number: '2 (1)', parentNumber: '2', subpart: '1', page: 1, type: '解答题', original: '第 2 题 (1)' }),
+    q({ id: 'd-stem', number: '2', parentNumber: '2', page: 1, type: '解答题', original: '第 2 题题干' }),
+    q({ id: 'd-1', number: '1', page: 1, type: '选择题', original: '第 1 题', options: ['A. 1', 'B. 2'] }),
+  ];
+  const shuffledGroups = groupQuestions(shuffled);
+  t.eq(
+    shuffledGroups.map((group) => ids(group.questions)),
+    [['d-late'], ['d-b2', 'd-b1', 'd-stem'], ['d-a'], ['d-1']],
+    'groupQuestions 仍按源顺序输出（组内也保持源顺序，兼容旧调用）',
+  );
+  const shuffledPlan = planCategorySelection(shuffled, QUESTION_CATEGORIES);
+  t.eq(
+    ids(shuffledPlan.selectedQuestions),
+    ['d-1', 'd-stem', 'd-b1', 'd-b2', 'd-a', 'd-late'],
+    'planCategorySelection：按页码→主号→子题号排序，题组整体不拆散（主干题在小题前）',
+  );
+  t.eq(
+    ids(shuffledPlan.selectedGroups[1].questions),
+    ['d-stem', 'd-b1', 'd-b2'],
+    '题组内小题按子题号自然排序（不再受源数组乱序影响）',
+  );
+  t.eq(shuffledPlan.selectedGroups.map((group) => group.index), [0, 1, 2, 3], '计划里的 group.index 为文档顺序');
+
+  // 跨页题组：整体归位到 anchor 页；后一页的小题跟随题组提前（题组完整性优先）
+  const crossSorted = [
+    q({ id: 'cs-42', number: '4.2', parentNumber: '4.2', page: 3, type: '填空题', original: '4.2 ______' }),
+    q({ id: 'cs-41b', number: '4.1 (4)', parentNumber: '4.1', subpart: '4', page: 4, type: '解答题', original: '4.1 (4)' }),
+    q({ id: 'cs-41a', number: '4.1 (1)', parentNumber: '4.1', subpart: '1', page: 3, type: '解答题', original: '4.1 (1)' }),
+    q({ id: 'cs-50', number: '5.0', page: 3, type: '填空题', original: '5.0 ______' }),
+  ];
+  const crossPlan = planCategorySelection(crossSorted, QUESTION_CATEGORIES);
+  t.eq(
+    ids(crossPlan.selectedQuestions),
+    ['cs-41a', 'cs-41b', 'cs-42', 'cs-50'],
+    '跨页题组整体归位：4.1 组（含 p4 的 (4)）在 4.2 之前，题组不拆散',
+  );
+
+  // 同页同号重复题（都无小题）保持各自成组，不因排序被合并
+  const sameNumber = [
+    q({ id: 'sn-1', number: '5', parentNumber: '5', page: 7, type: '单选题', original: '题 A', options: ['A. 1', 'B. 2'] }),
+    q({ id: 'sn-2', number: '5', parentNumber: '5', page: 7, type: '单选题', original: '题 B', options: ['A. 1', 'B. 2'] }),
+  ];
+  const snPlan = planCategorySelection(sameNumber, QUESTION_CATEGORIES);
+  t.eq(snPlan.groups.length, 2, '同页同号且都无小题：仍为 2 个独立题组');
+  t.eq(ids(snPlan.selectedQuestions), ['sn-1', 'sn-2'], '同号重复题按源顺序稳定输出');
 
   /* ------------------------------------------------------------------ */
   t.section('planCategorySelection：过滤 / 计数 / 空题型');

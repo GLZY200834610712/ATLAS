@@ -344,11 +344,14 @@ export function NotebookView({ id }: { id: string }) {
   /**
    * 导出完成后的统一 warning 提示：不阻断导出，只提醒需要留意的地方。
    * `includeSkippedUncategorized` 仅用于 v1.7 新文档；非数学笔记的旧导出路径保持行为不变。
+   * `skipScreenshotWarnings` 用于自主练习试卷（v1.7.2）：试卷不展示截图状态、也不使用截图字段，
+   * 不应出现与试卷无关的「截图待核对」告警（真实微积分 PENDING_REVIEW=0，demo 数据会触发）。
    */
   const notifyExportWarnings = (
     result: ExportResult,
     questions: QuestionItem[],
     includeSkippedUncategorized = false,
+    skipScreenshotWarnings = false,
   ) => {
     const warnings: string[] = [];
     // v1.7：题型无法确定的题目不会静默丢弃，明确提示数量。
@@ -364,7 +367,9 @@ export function NotebookView({ id }: { id: string }) {
       );
     }
     let shots: ScreenshotStatusCounts | null = null;
-    if (result.screenshots) {
+    if (skipScreenshotWarnings) {
+      // 试卷不展示/不使用截图状态：不统计、不提示（K7）
+    } else if (result.screenshots) {
       shots = {
         total: result.screenshots.total,
         matched: result.screenshots.matched,
@@ -487,7 +492,7 @@ export function NotebookView({ id }: { id: string }) {
         label: '在文件夹中显示',
         onClick: () => void window.atlas.app.showItemInFolder(result.path),
       });
-      notifyExportWarnings(result, notebook.questions, true);
+      notifyExportWarnings(result, notebook.questions, true, isPaper);
 
       // 主进程会把人工确认的题型写回 notebook.json；刷新本地副本，
       // 下次打开弹窗时这些题组不再重复询问。刷新失败不影响本次导出结果。

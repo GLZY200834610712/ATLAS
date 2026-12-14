@@ -342,11 +342,11 @@ export function questionCategoryOf(
 export interface QuestionGroup {
   /** 稳定的组标识：优先父题 id，否则组内第一题 id。 */
   id: string;
-  /** 组内题目，严格保持 notebook.questions 原始顺序。 */
+  /** 组内题目；`groupQuestions` 输出保持 notebook.questions 原始顺序，`planCategorySelection` 会按文档阅读顺序重排副本。 */
   questions: QuestionItem[];
-  /** 组内首题在原始数组中的下标。 */
+  /** 组内题目在原始数组中的最小下标（诊断用）。 */
   firstIndex: number;
-  /** 组在文档中的顺序（按 firstIndex 升序）。 */
+  /** 组在 `groupQuestions` 输出中的下标（源顺序）；`planCategorySelection` 会重排为文档顺序。 */
   index: number;
   page: number | null;
   parentNumber: string | null;
@@ -602,9 +602,9 @@ export interface CategorySelectionPlan {
   groups: QuestionGroup[];
   /** 被选中的题型（去重、按统一顺序）。 */
   requestedCategories: QuestionCategory[];
-  /** 实际命中的题组（按原始顺序）。 */
+  /** 实际命中的题组（按文档顺序：页码 → 题号；题组不拆散）。 */
   selectedGroups: QuestionGroup[];
-  /** 命中的题组内全部题目（按原始页码/题号顺序）。 */
+  /** 命中的题组内全部题目（按原页码 → 题号 → 子题号顺序；跨页题组整体归位）。 */
   selectedQuestions: QuestionItem[];
   /** 每个题型的题目数（按题组归类；未确定的题不计入）。 */
   counts: Record<QuestionCategory, number>;
@@ -622,6 +622,113 @@ function emptyCounts(): Record<QuestionCategory, number> {
   return { choice: 0, fill: 0, calc: 0, solution: 0 };
 }
 
+/* ------------------------------------------------------------------ */
+/* 文档阅读顺序（v1.7.2：按原页码 → 题号 → 子题号稳定排序）              */
+/* ------------------------------------------------------------------ */
+
+/** 自然排序：把 "2" < "10"、"1.9" < "1.17"、"2 (1)" < "2 (2)" 按数字语义比较。 */
+export function naturalCompare(left: unknown, right: unknown): number {
+  const a = String(left ?? '').trim();
+  const b = String(right ?? '').trim();
+  if (a === b) return 0;
+  const aParts = a.match(/\d+|\D+/g) ?? [];
+  const bParts = b.match(/\d+|\D+/g) ?? [];
+  const length = Math.max(aParts.length, bParts.length);
+  for (let index = 0; index < length; index += 1) {
+    const x = aParts[index] ?? '';
+    const y = bParts[index] ?? '';
+    if (x === y) continue;
+    const xNumeric = /^\d+$/.test(x);
+    const yNumeric = /^\d+$/.test(y);
+    if (xNumeric && yNumeric) {
+      const diff = Number(x) - Number(y);
+      if (diff !== 0) return diff < 0 ? -1 : 1;
+      continue;
+    }
+    return x < y ? -1 : 1;
+  }
+  return 0;
+}
+
+interface ReadingOrderKey {
+  page: number;
+  main: string;
+  subpart: string;
+  number: string;
+  sourceIndex: number;
+}
+
+function readingOrderKey(question: QuestionItem, sourceIndex: number): ReadingOrderKey {
+  const page = pageKey(question.page);
+  return {
+    page: page === null ? Number.POSITIVE_INFINITY : page,
+    // 主号：优先 parentNumber（大题号），否则题号本身
+    main: normalizeParentNumber(question.parentNumber) || numberText(question.number),
+    // 无小题的主干题排在小题之前；有小题时按子题号自然排序
+    subpart: hasSubpart(question) ? String(question.subpart).trim() : '',
+    number: numberText(question.number),
+    sourceIndex,
+  };
+}
+
+function compareReadingOrder(left: ReadingOrderKey, right: ReadingOrderKey): number {
+  if (left.page !== right.page) return left.page < right.page ? -1 : 1;
+  const main = naturalCompare(left.main, right.main);
+  if (main !== 0) return main;
+  if (left.subpart !== right.subpart) {
+    // 空 subpart（主干题）排在任意子题之前；子题之间按自然序
+    if (!left.subpart) return -1;
+    if (!right.subpart) return 1;
+    const subpart = naturalCompare(left.subpart, right.subpart);
+    if (subpart !== 0) return subpart;
+  }
+  const number = naturalCompare(left.number, right.number);
+  if (number !== 0) return number;
+  return left.sourceIndex - right.sourceIndex;
+}
+
+/**
+ * 把 `groupQuestions` 的源顺序题组重排为「文档阅读顺序」：
+ * - 组内：页码 → 题号（含子题号自然序）→ 源下标；
+ * - 组间：按组内阅读顺序最靠前的题目（anchor）排序；
+ * - 题组整体不拆散；跨页题组按 anchor 页/号整体归位（可能局部出现后一页题目提前，属题组完整性优先）。
+ * 返回新对象，不修改原始题目数组；`firstIndex` 仍为组内最小源下标，`index` 重排为文档顺序。
+ */
+function orderGroupsForDocument(
+  groups: QuestionGroup[],
+  questions: readonly QuestionItem[],
+): QuestionGroup[] {
+  const sourceIndexByQuestion = new Map<QuestionItem, number>();
+  questions.forEach((question, index) => {
+    if (question && typeof question === 'object') sourceIndexByQuestion.set(question, index);
+  });
+  const fallbackIndex = (question: QuestionItem, optionIndex: number): number =>
+    sourceIndexByQuestion.get(question) ?? optionIndex;
+
+  const ordered = groups.map((group) => {
+    const members = group.questions
+      .map((question, optionIndex) => ({ question, sourceIndex: fallbackIndex(question, optionIndex) }))
+      .sort((left, right) =>
+        compareReadingOrder(
+          readingOrderKey(left.question, left.sourceIndex),
+          readingOrderKey(right.question, right.sourceIndex),
+        ),
+      );
+    return {
+      group,
+      members: members.map((entry) => entry.question),
+      anchor: readingOrderKey(members[0].question, members[0].sourceIndex),
+    };
+  });
+
+  ordered.sort((left, right) => compareReadingOrder(left.anchor, right.anchor));
+  return ordered.map((entry, index) => ({
+    ...entry.group,
+    questions: entry.members,
+    index,
+  }));
+}
+
 /**
  * 计算一次分类选择：哪些题组进入文档、各题型多少题、哪些需要人工确认。
  * 分类报告与试卷模式必须共用本函数，保证两处结果一致。
@@ -631,7 +738,11 @@ export function planCategorySelection(
   categories: unknown,
   options: ClassificationOptions = {},
 ): CategorySelectionPlan {
-  const groups = groupQuestions(questions, options);
+  const list = (Array.isArray(questions) ? questions : []).filter(
+    (item): item is QuestionItem => Boolean(item) && typeof item === 'object',
+  );
+  // v1.7.2：按原页码 → 题号 → 子题号稳定排序（题组整体不拆散）；`groupQuestions` 本身仍输出源顺序。
+  const groups = orderGroupsForDocument(groupQuestions(list, options), list);
   const requestedCategories = normalizeCategoryList(categories);
   const counts = emptyCounts();
   const selectedCounts = emptyCounts();

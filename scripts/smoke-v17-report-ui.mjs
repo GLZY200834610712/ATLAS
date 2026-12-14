@@ -28,6 +28,76 @@ const EVIDENCE = path.join(EVIDENCE_DIR, 'ui-smoke-evidence.json');
 const SHOT_DIR = path.join(EVIDENCE_DIR, '预览');
 const COPY_DIR = path.join(EVIDENCE_DIR, 'ui-文档');
 const NOTEBOOK_NAME = '高等数学 · 导数与立体几何';
+const UNCERTAIN_ID = 'v17-uncertain-smoke';
+const UNCERTAIN_NAME = '题型核对测试';
+const UNCERTAIN_QUESTIONS = [
+  {
+    id: 'a1b2c3d4e5f6',
+    number: '9.1 (1)',
+    parentNumber: '9.1',
+    subpart: '1',
+    page: 3,
+    type: '单选题',
+    original: '下列各式中正确的是（ ）。',
+    options: ['A. 1', 'B. 2', 'C. 3', 'D. 4'],
+    answer: 'A',
+    steps: [],
+    knowledgePoints: [],
+    formulas: [],
+    source: '',
+    analysis: '解析：选 A。',
+    image: null,
+    sourceImageId: null,
+    bbox: null,
+    confidence: 'high',
+    subjectKind: 'stem',
+    createdAt: 1,
+  },
+  {
+    id: 'a1b2c3d4e5f7',
+    number: '9.1 (2)',
+    parentNumber: '9.1',
+    subpart: '2',
+    page: 3,
+    type: '填空题',
+    original: '请填写结果：______。',
+    options: [],
+    answer: '42',
+    steps: [],
+    knowledgePoints: [],
+    formulas: [],
+    source: '',
+    analysis: '解析：答案为 42。',
+    image: null,
+    sourceImageId: null,
+    bbox: null,
+    confidence: 'high',
+    subjectKind: 'stem',
+    createdAt: 2,
+  },
+  {
+    id: 'a1b2c3d4e5f8',
+    number: '9.2',
+    parentNumber: '9.2',
+    page: 3,
+    type: '解答题',
+    original: '求极限 $\\lim_{x\\to 0}\\frac{\\sin x}{x}$。',
+    options: [],
+    answer: '1',
+    steps: [],
+    knowledgePoints: [],
+    formulas: [],
+    source: '',
+    analysis: '解析：重要极限，结果为 1。',
+    image: null,
+    sourceImageId: null,
+    bbox: null,
+    confidence: 'high',
+    subjectKind: 'stem',
+    createdAt: 3,
+  },
+];
+const codeOfId = (id) => `ATL-${String(id).replace(/[^0-9a-zA-Z]/g, '').toUpperCase().slice(0, 12)}`;
 
 const checks = [];
 let app;
@@ -143,6 +213,21 @@ function listDocx() {
   }
 }
 
+/** 关闭当前所有 toast（避免上一轮提示干扰下一轮断言）。 */
+async function dismissToasts() {
+  try {
+    for (let index = 0; index < 6; index += 1) {
+      const close = page.locator('.toast-stack .icon-btn').first();
+      if ((await close.count()) === 0) break;
+      await close.click({ timeout: 1500 }).catch(() => {});
+      await page.waitForTimeout(120);
+    }
+    await page.waitForTimeout(150);
+  } catch {
+    /* ignore */
+  }
+}
+
 async function main() {
   /* ---------------------------- 1. 隔离环境 ---------------------------- */
   fs.rmSync(SMOKE_ROOT, { recursive: true, force: true });
@@ -164,6 +249,45 @@ async function main() {
     fs.copyFileSync(from, to);
   }
   fs.mkdirSync(path.join(SMOKE_ROOT, '05-配置'), { recursive: true });
+  // v1.7.2：注入一本“题组题型冲突”的数学笔记（同一父题号下 选择+填空 → 需人工确认），
+  // 用于真实 UI 验证不确定题组确认、overrides 持久化、试卷白名单 questionTypeSource。
+  const uncertainDir = path.join(SMOKE_ROOT, '03-数据', 'notebooks', UNCERTAIN_ID);
+  fs.mkdirSync(uncertainDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(uncertainDir, 'notebook.json'),
+    `${JSON.stringify(
+      {
+        id: UNCERTAIN_ID,
+        name: UNCERTAIN_NAME,
+        subject: 'math',
+        customSubject: '',
+        kind: 'stem',
+        bookName: '测试册',
+        startPage: null,
+        pageStep: 1,
+        questionHint: '',
+        analysisNote: '',
+        recognizeHandwriting: true,
+        includeNotes: false,
+        accent: '#0A84FF',
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        status: 'ready',
+        stats: { images: 0, analyzed: 0, pages: 1, questions: 3, highlights: 0, sections: 0, tokens: 0 },
+        usage: { promptTokens: 0, completionTokens: 0, calls: 0 },
+        lastError: null,
+        sourceImages: [],
+        sections: [],
+        questions: UNCERTAIN_QUESTIONS,
+        highlights: [],
+        mindmap: null,
+        mindmapAt: null,
+      },
+      null,
+      2,
+    )}\n`,
+    'utf8',
+  );
 
   const env = { ...process.env, ATLAS_HOME: SMOKE_ROOT, ATLAS_DEV: '0' };
   delete env.ELECTRON_RUN_AS_NODE;
@@ -270,7 +394,9 @@ async function main() {
   check('分类报告含识别码', /ATL-[0-9A-F]{12}/.test(classified.text));
   const classifiedSnapshot = { file: classifiedName, bytes: classified.bytes };
   fs.copyFileSync(path.join(outputDir(), classifiedName), path.join(COPY_DIR, classifiedName));
-  await page.waitForTimeout(1200);
+  // demo 有 2 道待核对截图题：分类报告保留截图提醒（预期）；清掉 toast 后单独验证试卷不出现截图告警。
+  check('分类报告：demo 待核对截图仍会提示（保持原报告语义）', (await page.locator('.toast-stack').innerText().catch(() => '')).includes('截图'), 'toast 文本含截图提醒');
+  await dismissToasts();
 
   /* ---------------------------- 5. 自主练习试卷 ---------------------------- */
   await paperBtn.click();
@@ -293,7 +419,10 @@ async function main() {
   check('试卷含章节标题「第一部分」', /第[一二三四]部分/.test(exam.text));
   const examSnapshot = { file: examName, bytes: exam.bytes };
   fs.copyFileSync(path.join(outputDir(), examName), path.join(COPY_DIR, examName));
-  await page.waitForTimeout(1200);
+  // v1.7.2（K7）：试卷不展示截图状态，不应出现与试卷无关的「截图待核对」告警。
+  const examToastText = await page.locator('.toast-stack').innerText().catch(() => '');
+  check('试卷导出不出现无关截图告警（v1.7.2 K7）', !examToastText.includes('截图'), examToastText.replace(/\s+/g, ' ').slice(0, 120));
+  await dismissToasts();
 
   /* ---------------------------- 6. 递进报告（兼容） ---------------------------- */
   await reportBtn.click();
@@ -327,6 +456,141 @@ async function main() {
   check('生成后笔记仍可读取且题目数不变', notebookAfter?.questions?.length === 2);
   check('生成后笔记未被破坏（仍有原图与题目文本）', notebookAfter.questions.every((q) => q.original && q.page));
 
+  /* ---------------------------- 8. 不确定题组（人工确认）与 setType IPC ---------------------------- */
+  await dismissToasts();
+  await page.locator('.notebook-topbar').getByRole('button', { name: /笔记库/ }).first().click();
+  await page.waitForSelector('.notebook-card', { timeout: 20_000 });
+  const uncertainCard = page.locator('.notebook-card').filter({ hasText: UNCERTAIN_NAME }).first();
+  check('注入的「题型核对测试」笔记出现在笔记库', (await uncertainCard.count()) === 1);
+  check('数学笔记卡片（另一本）同样不提供旧导出入口', (await uncertainCard.locator('[title="导出 Word"]').count()) === 0);
+  await uncertainCard.click();
+  await page.waitForSelector('.notebook-hero', { timeout: 20_000 });
+  await reportBtn.waitFor({ timeout: 15_000 });
+  check('不确定题组笔记：数学入口可见', await reportBtn.isVisible());
+
+  // 8.1 递进报告：不显示人工确认区（v1.7.1 修复回归）
+  await reportBtn.click();
+  await page.waitForSelector('.report-dialog', { timeout: 10_000 });
+  const uncertainProgressiveText = await page.locator('.report-dialog').innerText();
+  check('递进报告：不显示人工确认区（v1.7.1 P1-1 回归）', !uncertainProgressiveText.includes('无法自动判断') && (await page.locator('.report-dialog__uncertain').count()) === 0);
+  await page.locator('.sheet__foot-actions .btn--primary').click();
+  await waitFor(() => listDocx().some((name) => name === `${UNCERTAIN_NAME}.docx`), 180_000);
+  const uncertainProgressive = readDocx(path.join(outputDir(), `${UNCERTAIN_NAME}.docx`));
+  const uncertainCodesAll = UNCERTAIN_QUESTIONS.map((item) => codeOfId(item.id));
+  check(
+    '递进报告：无法确定题型的 3 道题全部保留（分类失败不丢题）',
+    uncertainCodesAll.every((code) => uncertainProgressive.text.includes(code)) && (uncertainProgressive.text.match(/【答案】/g) ?? []).length === 3,
+    `code 命中 ${uncertainCodesAll.filter((code) => uncertainProgressive.text.includes(code)).length}/3`,
+  );
+  check('递进报告：封面仍为 STUDY REPORT', uncertainProgressive.text.includes('STUDY REPORT'));
+  fs.copyFileSync(path.join(outputDir(), `${UNCERTAIN_NAME}.docx`), path.join(COPY_DIR, `${UNCERTAIN_NAME}.docx`));
+  await dismissToasts();
+  await page.waitForTimeout(250);
+
+  // 8.2 题型分类报告：显示冲突题组并人工确认
+  await reportBtn.click();
+  await page.waitForSelector('.report-dialog', { timeout: 10_000 });
+  await page.locator('.report-dialog__mode').filter({ hasText: '题型分类报告' }).click();
+  await page.waitForSelector('.report-dialog__types', { timeout: 10_000 });
+  await page.waitForSelector('.report-dialog__uncertain', { timeout: 10_000 });
+  const uncertainRowText = await page.locator('.report-dialog__uncertain').first().innerText();
+  check('冲突题组进入人工确认区（页码/题号/题数）', uncertainRowText.includes('9.1') && uncertainRowText.includes('2 道') && uncertainRowText.includes('第 3 页'), uncertainRowText.replace(/\s+/g, ' ').slice(0, 140));
+  await page.screenshot({ path: path.join(SHOT_DIR, 'v1.7.2-不确定题组确认.png') });
+  await page.locator('.report-dialog__uncertain').first().locator('.report-dialog__type-btn').filter({ hasText: '选择题' }).click();
+  await page.waitForTimeout(250);
+  const afterConfirmText = await page.locator('.report-dialog').innerText();
+  check('人工确认后题数实时更新：共 3 道题（2 选择 + 1 解答）', afterConfirmText.includes('共 3 道题'), afterConfirmText.replace(/\s+/g, ' ').slice(0, 160));
+  await page.locator('.sheet__foot-actions .btn--primary').click();
+  await waitFor(() => listDocx().some((name) => name.startsWith(`${UNCERTAIN_NAME}-题型分类报告`)), 180_000);
+  const uncertainClassifiedName = listDocx().find((name) => name.startsWith(`${UNCERTAIN_NAME}-题型分类报告`));
+  check('不确定题组笔记：分类报告已生成', Boolean(uncertainClassifiedName), uncertainClassifiedName);
+  const uncertainClassified = readDocx(path.join(outputDir(), uncertainClassifiedName));
+  const uncertainCodes = UNCERTAIN_QUESTIONS.map((item) => codeOfId(item.id));
+  check('分类报告：人工确认的题组 2 题与解答题 1 题都在', uncertainCodes.every((code) => uncertainClassified.text.includes(code)), uncertainCodes.join(','));
+  check('分类报告：章节为 选择题 + 解答题（按序）', uncertainClassified.text.includes('选择题') && uncertainClassified.text.includes('解答题') && uncertainClassified.text.indexOf('选择题') < uncertainClassified.text.indexOf('解答题'));
+  check('分类报告：人工确认题组不拆散（两题连续进入选择题章节）', (() => {
+    const positions = uncertainCodes.slice(0, 2).map((code) => uncertainClassified.text.indexOf(code));
+    return positions.every((position) => position >= 0) && Math.abs(positions[0] - positions[1]) < 12000;
+  })());
+  fs.copyFileSync(path.join(outputDir(), uncertainClassifiedName), path.join(COPY_DIR, uncertainClassifiedName));
+  const persisted = await page.evaluate((id) => window.atlas.notebooks.get(id), UNCERTAIN_ID);
+  const persistedById = new Map((persisted?.questions ?? []).map((item) => [item.id, item]));
+  check('人工确认已持久化：u1/u2 → choice、来源 user', persistedById.get('a1b2c3d4e5f6')?.questionType === 'choice' && persistedById.get('a1b2c3d4e5f6')?.questionTypeSource === 'user' && persistedById.get('a1b2c3d4e5f7')?.questionType === 'choice' && persistedById.get('a1b2c3d4e5f7')?.questionTypeSource === 'user');
+  check('未确认的解答题未被写入 questionType', !persistedById.get('a1b2c3d4e5f8')?.questionType);
+  await dismissToasts();
+  await page.waitForTimeout(250);
+
+  // 8.3 试卷：人工确认题组按 choice 进入试卷（questionTypeSource 生效）
+  await paperBtn.click();
+  await page.waitForSelector('.report-dialog', { timeout: 10_000 });
+  const uncertainPaperText = await page.locator('.report-dialog').innerText();
+  check('试卷模式：已确认题组自动计入（共 3 道题）', uncertainPaperText.includes('共 3 道题'), uncertainPaperText.replace(/\s+/g, ' ').slice(0, 140));
+  await page.locator('.sheet__foot-actions .btn--primary').click();
+  await waitFor(() => listDocx().some((name) => name.startsWith(`${UNCERTAIN_NAME}-自主练习试卷`)), 180_000);
+  const uncertainExamName = listDocx().find((name) => name.startsWith(`${UNCERTAIN_NAME}-自主练习试卷`));
+  check('不确定题组笔记：试卷已生成', Boolean(uncertainExamName), uncertainExamName);
+  const uncertainExam = readDocx(path.join(outputDir(), uncertainExamName));
+  check('试卷：3 题识别码齐全', uncertainCodes.every((code) => uncertainExam.text.includes(code)));
+  check('试卷：无答案/解析泄漏（解析文本不出现在试卷）', !uncertainExam.text.includes('解析：') && !uncertainExam.text.includes('【答案】'));
+  check('试卷：每题来源页码 第 3 页', (uncertainExam.text.match(/来源页码：第 3 页/g) ?? []).length === 3);
+  check('试卷：3 个答题区', (uncertainExam.text.match(/答题区/g) ?? []).length === 3);
+  check('试卷：章节为 选择题 + 解答题', /第一部分\s*选择题/.test(uncertainExam.text) && /第二部分\s*解答题/.test(uncertainExam.text));
+  fs.copyFileSync(path.join(outputDir(), uncertainExamName), path.join(COPY_DIR, uncertainExamName));
+  await dismissToasts();
+
+  // 8.4 questions.setType IPC：设置/清除人工确认（持久化 + source）
+  const setFilled = await page.evaluate((id) => window.atlas.questions.setType(id, 'a1b2c3d4e5f8', 'fill'), UNCERTAIN_ID);
+  const setById = new Map((setFilled?.questions ?? []).map((item) => [item.id, item]));
+  check('setType：单题人工确认为 fill 并返回持久化笔记', setById.get('a1b2c3d4e5f8')?.questionType === 'fill' && setById.get('a1b2c3d4e5f8')?.questionTypeSource === 'user');
+  const cleared = await page.evaluate((id) => window.atlas.questions.setType(id, 'a1b2c3d4e5f8', null), UNCERTAIN_ID);
+  const clearById = new Map((cleared?.questions ?? []).map((item) => [item.id, item]));
+  check('setType(null)：清除人工确认字段', !clearById.get('a1b2c3d4e5f8')?.questionType && !clearById.get('a1b2c3d4e5f8')?.questionTypeSource);
+
+  // 8.5 错误路径：空题型 / 无效题型 / 不存在的题目 → 明确中文错误，不生成文件、不污染数据
+  const errorCalls = await page.evaluate(async (id) => {
+    const attempt = async (fn) => {
+      try {
+        await fn();
+        return 'NO_ERROR';
+      } catch (error) {
+        return String(error?.message ?? error);
+      }
+    };
+    return {
+      paperEmpty: await attempt(() => window.atlas.exporter.paper(id, undefined, { categories: [] })),
+      wordEmpty: await attempt(() => window.atlas.exporter.word(id, undefined, { mode: 'classified', categories: [] })),
+      setBadQuestion: await attempt(() => window.atlas.questions.setType(id, 'no-such-question', 'fill')),
+      setBadCategory: await attempt(() => window.atlas.questions.setType(id, 'a1b2c3d4e5f8', 'bogus')),
+    };
+  }, UNCERTAIN_ID);
+  check('错误路径：试卷空题型被拒绝', errorCalls.paperEmpty.includes('请至少选择一种题型'), errorCalls.paperEmpty);
+  check('错误路径：分类报告空题型被拒绝', errorCalls.wordEmpty.includes('请至少选择一种题型'), errorCalls.wordEmpty);
+  check('错误路径：setType 不存在的题目被拒绝', errorCalls.setBadQuestion.includes('题目不存在'), errorCalls.setBadQuestion);
+  check('错误路径：setType 非法题型被拒绝', errorCalls.setBadCategory.includes('未知题型'), errorCalls.setBadCategory);
+  const afterErrors = await page.evaluate((id) => window.atlas.notebooks.get(id), UNCERTAIN_ID);
+  check('错误路径：数据未被污染（仍 3 题、未出现非法题型）', afterErrors?.questions?.length === 3 && afterErrors.questions.every((item) => !item.questionType || ['choice', 'fill', 'calc', 'solution'].includes(item.questionType)));
+
+  /* ---------------------------- 9. 非数学笔记：旧「导出 Word」路径保持兼容 ---------------------------- */
+  await dismissToasts();
+  await page.locator('.notebook-topbar').getByRole('button', { name: /笔记库/ }).first().click();
+  await page.waitForSelector('.notebook-card', { timeout: 20_000 });
+  const englishCardLater = page.locator('.notebook-card').filter({ hasText: '高中英语' }).first();
+  await englishCardLater.click();
+  await page.waitForSelector('.notebook-hero', { timeout: 20_000 });
+  // 笔记库卡片（非数学）也保留「导出 Word」快捷图标；这里限定在笔记页头操作区，避免 strict mode 命中两个元素。
+  const englishExportBtn = page.locator('.notebook-hero__actions').getByRole('button', { name: '导出 Word', exact: true });
+  await englishExportBtn.waitFor({ timeout: 15_000 });
+  check('非数学笔记：保留「导出 Word」直连入口', await englishExportBtn.isVisible());
+  check('非数学笔记：不出现「生成报告 / 试卷模式」', (await page.getByRole('button', { name: '生成报告', exact: true }).count()) === 0 && (await page.getByRole('button', { name: '试卷模式', exact: true }).count()) === 0);
+  await englishExportBtn.click();
+  await waitFor(() => listDocx().some((name) => name.startsWith('高中英语')), 180_000);
+  const englishName = listDocx().find((name) => name.startsWith('高中英语'));
+  check('非数学笔记：原有 Word 报告已生成', Boolean(englishName), englishName);
+  const englishDoc = readDocx(path.join(outputDir(), englishName));
+  check('非数学报告：保持 STUDY REPORT + 無限進步 + 答案字段', englishDoc.text.includes('STUDY REPORT') && englishDoc.footers.includes('無限進步') && englishDoc.text.includes('【答案】'));
+  fs.copyFileSync(path.join(outputDir(), englishName), path.join(COPY_DIR, englishName));
+  await dismissToasts();
+
   return {
     ok: true,
     notebook: { id: notebookId, name: demo.name, questions: demo.questions?.length ?? null },
@@ -334,11 +598,24 @@ async function main() {
     exam: examSnapshot,
     progressive: { file: progressiveName, bytes: progressive.bytes },
     codeSets,
+    uncertain: {
+      id: UNCERTAIN_ID,
+      name: UNCERTAIN_NAME,
+      codes: uncertainCodes,
+      classified: { file: uncertainClassifiedName, bytes: uncertainClassified.bytes },
+      exam: { file: uncertainExamName, bytes: uncertainExam.bytes },
+      persisted: {
+        u1: persistedById.get('a1b2c3d4e5f6')?.questionTypeSource ?? null,
+        u2: persistedById.get('a1b2c3d4e5f7')?.questionTypeSource ?? null,
+      },
+      setType: { set: setById.get('a1b2c3d4e5f8')?.questionType ?? null, cleared: clearById.get('a1b2c3d4e5f8')?.questionType ?? null },
+    },
+    english: { file: englishName, bytes: englishDoc.bytes },
     screenshots: fs.readdirSync(SHOT_DIR),
   };
 }
 
-const evidence = { version: '1.7.0', generatedAt: null, checks, error: null, result: null };
+const evidence = { version: '1.7.2', generatedAt: null, checks, error: null, result: null };
 try {
   evidence.result = await main();
 } catch (error) {

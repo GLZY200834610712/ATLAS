@@ -128,6 +128,8 @@ export const EXAM_QUESTION_FIELDS = [
   'id',
   'number',
   'page',
+  // v1.7.2：父题关联（非答案侧字段）——让仅用 parentQuestionId 关联的题目在试卷里也能成组（K6）。
+  'parentQuestionId',
   'parentNumber',
   'subpart',
   'original',
@@ -148,6 +150,7 @@ export interface ExamQuestion {
   id: string;
   number: string;
   page: number | null;
+  parentQuestionId?: string | null;
   parentNumber: string | null;
   subpart: string | null;
   original: string;
@@ -194,6 +197,7 @@ export function toExamQuestion(question: QuestionItem | null | undefined): ExamQ
     id: textValue(source.id),
     number: inlineText(source.number, 40),
     page: pageNumber(source.page),
+    parentQuestionId: textValue(source.parentQuestionId) || null,
     parentNumber: textValue(source.parentNumber) || null,
     subpart: source.subpart === null || source.subpart === undefined ? null : String(source.subpart),
     original: textValue(source.original),
@@ -216,7 +220,7 @@ export function toExamQuestion(question: QuestionItem | null | undefined): ExamQ
  * 命中整行删除，不保留残句。
  */
 const EXAM_ANSWER_LINE_START =
-  /^\s*(?:【|\[)?\s*(?:参考答案|正确答案|答案|解析|详解|解答|解题步骤|知识点|运用公式|答案出处|解|答)\s*[:：】\]]/;
+  /^\s*(?:【|\[)?\s*(?:参考答案|正确答案|答案|解析|详解|解答|解题步骤|知识点|运用公式|答案出处|分析|思路|点评|考点|解后反思|试题分析|解题思路|解|答)\s*[:：】\]]/;
 
 /**
  * v1.7.1：明显是「题干/提问」的行不应被行首答案块规则误删（独立审查发现）：
@@ -236,7 +240,12 @@ const EXAM_QUESTION_LIKE_START =
  * 只处理明确的答案侧词与括号标签。
  */
 const EXAM_ANSWER_INLINE =
-  /(?:【|\[)\s*(?:参考答案|正确答案|答案|解析|详解|解答|解题步骤|知识点|运用公式|答案出处|原题|出处截图)\s*(?:】|\])|(?:参考答案|正确答案|答案|解析|详解|答案出处)\s*[:：]/;
+  /(?:【|\[)\s*(?:参考答案|正确答案|答案|解析|详解|解答|解题步骤|知识点|运用公式|答案出处|原题|出处截图)\s*(?:】|\])|(?:参考答案|正确答案|答案|解析|详解|答案出处|正确选项)\s*[:：]|(?:正确答案|参考答案|答案)\s*(?:是|为|选|应选|应填)\s*[A-Da-dＡ-Ｄ][\s。.、,，;；]?|正确选项\s*(?:是|为)\s*[A-Da-dＡ-Ｄ][\s。.、,，;；]?/;
+
+/** 截断后清理残留的空括号/空白，避免出现「下列说法正确的是（」。 */
+function trimTruncatedHead(head: string): string {
+  return head.replace(/[\s（(]+$/g, '').replace(/\s+$/g, '');
+}
 
 /**
  * 清洗 OCR 混入题目文字的答案块（纯函数，不抛错）。
@@ -258,14 +267,22 @@ export function sanitizeExamText(value: unknown): string {
       continue;
     }
     if (EXAM_ANSWER_LINE_START.test(line)) {
-      if (EXAM_QUESTION_LIKE_END.test(line) || EXAM_QUESTION_LIKE_START.test(line)) {
-        kept.push(line);
+      const questionLike = EXAM_QUESTION_LIKE_END.test(line) || EXAM_QUESTION_LIKE_START.test(line);
+      if (questionLike) {
+        // 题干式行保留，但同一行后面的明确答案标记仍要截断（如「答：为什么…？答案：A」）
+        const inline = EXAM_ANSWER_INLINE.exec(line);
+        if (inline && inline.index > 0) {
+          const head = trimTruncatedHead(line.slice(0, inline.index));
+          if (head) kept.push(head);
+        } else {
+          kept.push(line);
+        }
       }
       continue;
     }
     const match = EXAM_ANSWER_INLINE.exec(line);
     if (match && match.index >= 0) {
-      const head = line.slice(0, match.index).replace(/\s+$/g, '');
+      const head = trimTruncatedHead(line.slice(0, match.index));
       if (head.trim()) kept.push(head);
       continue;
     }
