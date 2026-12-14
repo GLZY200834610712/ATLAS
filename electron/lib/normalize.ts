@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { LIMITS } from '../../shared/limits';
 import { wrapBareMath } from '../../shared/math';
 import { mainNumberOf, normalizeSubpartLabel } from '../../shared/question-number';
+import { categoryFromTypeText, classifyQuestion, normalizeCategory } from '../../shared/question-type';
 import { normalizeScopeMarks, type ScopeMark } from './annotation-scope';
 import type {
   Confidence,
@@ -11,6 +12,7 @@ import type {
   NoteItemType,
   NoteSection,
   Notebook,
+  QuestionCategory,
   QuestionItem,
   QuestionStep,
   FormulaItem,
@@ -207,6 +209,59 @@ function optionsOf(entry: Record<string, unknown>): string[] {
   return [];
 }
 
+/**
+ * v1.7：模型没给统一题型分类时，用既有 type 文字做规则兜底。
+ * 精确标签（选择题 / 填空题 / 证明题 …）给 high；包含式匹配（如「解答题（附加）」）给 medium。
+ * 置信度直接取共享分类器 `classifyQuestion` 的同一判断，避免在本地另维护一套规则。
+ */
+function ruleCategoryFromType(
+  typeText: unknown,
+): { category: QuestionCategory; confidence: Confidence } | null {
+  const text = typeof typeText === 'string' ? typeText : '';
+  const category = categoryFromTypeText(text);
+  if (!category) return null;
+  const info = classifyQuestion({ type: text });
+  return { category, confidence: info.confidence };
+}
+
+/**
+ * v1.7：解析一道题的统一题型分类增量字段。
+ *
+ * 兼容模型可能使用的键名：`question_type` / `questionType` / `「题型分类」` / `category`。
+ * - 模型给出可识别分类 → `questionTypeSource = 'model'`，置信度取模型值，缺省 medium；
+ * - 模型未给（或值无法识别）但既有 `type` 文字可判定 → `questionTypeSource = 'rule'`；
+ * - 仍无法判断 → 不写任何字段（不猜测，交给界面人工确认）。
+ * 旧数据/旧模型输出没有这些键时不会产生任何新字段，保持 1.6.3 行为不变。
+ */
+function questionCategoryFields(
+  entry: Record<string, unknown>,
+  typeText: string,
+): Partial<Pick<QuestionItem, 'questionType' | 'questionTypeSource' | 'questionTypeConfidence'>> {
+  const modelCategory = normalizeCategory(
+    entry.question_type ?? entry.questionType ?? entry['题型分类'] ?? entry.category,
+  );
+  if (modelCategory) {
+    return {
+      questionType: modelCategory,
+      questionTypeSource: 'model',
+      // 模型未给分类置信度（或给了非法值）时回退 medium。
+      questionTypeConfidence: confidenceOf(
+        entry.question_type_confidence ??
+          entry.questionTypeConfidence ??
+          entry.category_confidence ??
+          entry.categoryConfidence,
+      ),
+    };
+  }
+  const rule = ruleCategoryFromType(typeText);
+  if (!rule) return {};
+  return {
+    questionType: rule.category,
+    questionTypeSource: 'rule',
+    questionTypeConfidence: rule.confidence,
+  };
+}
+
 function normalizeQuestions(raw: unknown, context: NormalizeContext): QuestionItem[] {
   if (!Array.isArray(raw)) return [];
   const questions: QuestionItem[] = [];
@@ -263,6 +318,8 @@ function normalizeQuestions(raw: unknown, context: NormalizeContext): QuestionIt
       : entry.selected === false
         ? 'NOT_SELECTED'
         : null;
+    const typeText = str(entry.type ?? entry.kind ?? entry['题型'], 80) || '题目';
+    const categoryFields = questionCategoryFields(entry, typeText);
     questions.push({
       id: randomUUID(),
       number: rawNumber || String(questions.length + 1),
@@ -271,7 +328,8 @@ function normalizeQuestions(raw: unknown, context: NormalizeContext): QuestionIt
       ...(numberMissing ? { numberMissing: true } : {}),
       markBBox,
       page,
-      type: str(entry.type ?? entry.kind ?? entry['题型'], 80) || '题目',
+      type: typeText,
+      ...categoryFields,
       original,
       options,
       answer: str(entry.answer ?? entry.content ?? entry['答案'], 3000),

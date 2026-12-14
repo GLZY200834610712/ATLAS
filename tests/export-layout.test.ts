@@ -129,10 +129,10 @@ export default async function run(t: TestContext): Promise<void> {
   ]) {
     t.ok(short.text.includes(text), `封面应包含「${text}」`);
   }
-  t.ok(partText(short.entries, 'word/footer').includes('记录所见，构建所知。'), '封面品牌宣言');
+  t.ok(partText(short.entries, 'word/footer').includes('無限進步'), '封面品牌宣言');
   t.ok(!short.text.includes('由 ATLAS 整理'), '旧版落款已移除');
   const coverFooter = partText(short.entries, 'word/footer');
-  t.ok(coverFooter.includes('记录所见，构建所知。'), '品牌宣言在封面页脚');
+  t.ok(coverFooter.includes('無限進步'), '品牌宣言在封面页脚');
   t.ok(partText(short.entries, 'word/header').includes('管理学'), '正文页眉含报告名');
 
   t.section('正文：章节、页眉页脚与字体规范');
@@ -177,7 +177,7 @@ export default async function run(t: TestContext): Promise<void> {
   t.ok(long.text.includes(longTitle), '长标题完整保留');
   t.ok(long.text.includes('紧急补充'), '标题第二行作为副标题保留');
   t.ok(!long.text.includes('由 ATLAS 整理'), '长标题封面也没有旧版落款');
-  t.ok(partText(long.entries, 'word/footer').includes('记录所见，构建所知。'), '长标题封面宣言仍在页脚');
+  t.ok(partText(long.entries, 'word/footer').includes('無限進步'), '长标题封面宣言仍在页脚');
   // 清理临时目录（makeTempDir 生成在系统临时目录内）
   for (const item of [short, long]) {
     try {

@@ -7481,3 +7481,389 @@ a {
     flex-direction: column;
   }
 }
+
+/* ==========================================================================
+   v1.7 数学报告 / 试卷生成弹窗（ReportDialog）
+   仅新增 report-dialog__* 类；复用既有 .overlay / .sheet / .btn / .chip 令牌与暗色变量。
+   ========================================================================== */
+.report-dialog {
+  width: min(720px, 94vw);
+}
+.report-dialog .kind-note {
+  margin-top: 0;
+}
+.report-dialog__section {
+  padding: 16px 0;
+  border-top: 1px solid var(--hairline);
+}
+.report-dialog__section:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+.report-dialog__section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.report-dialog__section-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.report-dialog__section-head p {
+  margin: 3px 0 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.report-dialog__section-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.report-dialog__selected-total {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--pill);
+  border: 1px solid var(--hairline);
+  background: var(--track-2);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 报告方式卡片 */
+.report-dialog__modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.report-dialog__mode {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  background: var(--track-2);
+  color: var(--ink);
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.report-dialog__mode:hover {
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.report-dialog__mode.is-active {
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.report-dialog__mode:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.report-dialog__mode-icon {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+  color: var(--accent-strong);
+}
+.report-dialog__mode-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.report-dialog__mode-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding-right: 14px;
+}
+.report-dialog__mode-text strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+.report-dialog__mode-text em {
+  font-style: normal;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.report-dialog__mode-check {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hairline-strong);
+  color: #fff;
+}
+.report-dialog__mode-check svg {
+  width: 11px;
+  height: 11px;
+}
+.report-dialog__mode.is-active .report-dialog__mode-check {
+  border-color: transparent;
+  background: var(--accent);
+}
+
+/* 题型多选 */
+.report-dialog__types {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.report-dialog__type {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    opacity 0.18s ease;
+}
+.report-dialog__type:hover {
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.report-dialog__type.is-checked {
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+  background: var(--accent-soft);
+}
+.report-dialog__type.is-empty {
+  opacity: 0.76;
+}
+.report-dialog__type.is-disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.report-dialog__type input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.report-dialog__type.is-disabled input[type="checkbox"] {
+  cursor: default;
+}
+.report-dialog__type-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.report-dialog__type-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.report-dialog__type-desc {
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.55;
+}
+.report-dialog__count {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--pill);
+  border: 1px solid var(--hairline);
+  background: var(--panel-strong);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.report-dialog__type.is-checked .report-dialog__count {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-strong);
+}
+.report-dialog__type-empty {
+  color: color-mix(in srgb, var(--orange) 82%, var(--ink));
+  font-size: 10px;
+  font-weight: 600;
+}
+.report-dialog__hint {
+  margin: 9px 0 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.report-dialog__hint.is-warn {
+  color: color-mix(in srgb, var(--orange) 68%, var(--ink));
+}
+
+/* 无法确定题型的人工确认区 */
+.report-dialog__warn-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--orange) 24%, transparent);
+  background: var(--orange-soft);
+  color: color-mix(in srgb, var(--orange) 52%, var(--ink));
+}
+.report-dialog__warn-head > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.report-dialog__warn-head strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+}
+.report-dialog__warn-head span {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  opacity: 0.92;
+}
+.report-dialog__uncertain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.report-dialog__uncertain {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+}
+.report-dialog__uncertain-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--ink-3);
+  font-size: 10.5px;
+}
+.report-dialog__uncertain-meta strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.report-dialog__uncertain-flag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--pill);
+  background: var(--track);
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 600;
+}
+.report-dialog__uncertain-flag.is-on {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.report-dialog__uncertain-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.report-dialog__type-btn {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--pill);
+  border: 1px solid var(--hairline);
+  background: var(--track-2);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+.report-dialog__type-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--ink);
+}
+.report-dialog__type-btn.is-active {
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.report-dialog__type-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 底部状态 / 错误 */
+.report-dialog__status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.report-dialog__status > svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: var(--red);
+}
+.report-dialog__status span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.report-dialog__status.is-error {
+  color: color-mix(in srgb, var(--red) 78%, var(--ink));
+}
+.report-dialog .sheet__foot {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .report-dialog__modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report-dialog .sheet__foot-actions {
+    margin-left: auto;
+  }
+}

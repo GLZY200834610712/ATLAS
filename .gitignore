@@ -1,4 +1,4 @@
-﻿# ATLAS 测试产物（v1.4）
+# ATLAS 测试产物（v1.4）
 # esbuild 打包输出与逐文件结果缓存
 .test-build/
 
@@ -30,6 +30,7 @@ build/
 .shots/
 .v15-smoke-root/
 .code-lookup-root/
+.v17-smoke-root/
 .splash-brand-root/
 .hydrate-root/
 .rerun-root/
@@ -52,4 +53,3 @@ tests/reports/
 # 系统文件
 .DS_Store
 Thumbs.db
-

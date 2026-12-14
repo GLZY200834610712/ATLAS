@@ -41,6 +41,15 @@ import type { IParagraphOptions, ISectionOptions, IStylesOptions } from 'docx';
 import { subjectMeta } from '../../shared/subjects';
 import { questionCode } from '../../shared/question-code';
 import {
+  QUESTION_CATEGORIES,
+  QUESTION_CATEGORY_EN,
+  QUESTION_CATEGORY_LABEL,
+  countQuestionsByCategory,
+  normalizeCategoryList,
+  planCategorySelection,
+  type CategorySelectionPlan,
+} from '../../shared/question-type';
+import {
   createDiagnosticsCollector,
   formatMathIssue,
   formatMathOwner,
@@ -65,6 +74,7 @@ import type {
   NoteItem,
   NoteSection,
   Notebook,
+  QuestionCategory,
   QuestionItem,
   QuestionStep,
   SourceImage,
@@ -78,7 +88,7 @@ import type {
 const FONT_BODY = '楷体';
 /** 封面与页眉页脚使用现代无衬线字体，不和正文楷体规范混用。 */
 const FONT_COVER = 'Segoe UI';
-const FONT_COVER_RUN = {
+export const FONT_COVER_RUN = {
   ascii: FONT_COVER,
   hAnsi: FONT_COVER,
   eastAsia: '微软雅黑',
@@ -87,7 +97,7 @@ const FONT_COVER_RUN = {
 } as const;
 /** 公式也统一用正楷，靠底纹区分，不改变字体。 */
 const FONT_MONO = '楷体';
-const FONT_BODY_RUN = {
+export const FONT_BODY_RUN = {
   ascii: FONT_BODY,
   hAnsi: FONT_BODY,
   eastAsia: FONT_BODY,
@@ -102,28 +112,28 @@ const FONT_MONO_RUN = {
 } as const;
 
 /** 深海军蓝：报告主标题与正文标题的主色。 */
-const NAVY = '0B1F3A';
+export const NAVY = '0B1F3A';
 /** ATLAS 品牌蓝：封面标识、章节编号、结构线。 */
-const BRAND_BLUE = '0A84FF';
+export const BRAND_BLUE = '0A84FF';
 /** 正文接近黑色，但比纯黑柔和。 */
-const INK = '1F2937';
-const INK_SOFT = '374151';
-const GRAY = '6B7280';
-const TERTIARY = '9CA3AF';
-const HAIRLINE = 'E5E7EB';
+export const INK = '1F2937';
+export const INK_SOFT = '374151';
+export const GRAY = '6B7280';
+export const TERTIARY = '9CA3AF';
+export const HAIRLINE = 'E5E7EB';
 const MONO_BG = 'F5F5F7';
 
 /** 正文 10.5pt（docx 的字号单位是半磅）。 */
 const BODY_SIZE = 21;
 
 /** A4：210mm × 297mm，换算成 twips。 */
-const PAGE_WIDTH = 11906;
-const PAGE_HEIGHT = 16838;
-const PAGE_MARGIN_X = convertInchesToTwip(1.1);
-const PAGE_MARGIN_TOP = convertInchesToTwip(1.15);
-const PAGE_MARGIN_BOTTOM = convertInchesToTwip(1.0);
+export const PAGE_WIDTH = 11906;
+export const PAGE_HEIGHT = 16838;
+export const PAGE_MARGIN_X = convertInchesToTwip(1.1);
+export const PAGE_MARGIN_TOP = convertInchesToTwip(1.15);
+export const PAGE_MARGIN_BOTTOM = convertInchesToTwip(1.0);
 /** 正文可用宽度，用于确定页脚右侧页码的制表位。 */
-const CONTENT_WIDTH = PAGE_WIDTH - PAGE_MARGIN_X * 2;
+export const CONTENT_WIDTH = PAGE_WIDTH - PAGE_MARGIN_X * 2;
 
 const QUESTION_IMAGE_MAX_WIDTH = 500;
 const QUESTION_IMAGE_MAX_HEIGHT = 660;
@@ -139,7 +149,7 @@ function brandLogoPng(width: number, height: number): ImageRun {
   });
 }
 
-function brandMarkPng(width: number, height: number): ImageRun {
+export function brandMarkPng(width: number, height: number): ImageRun {
   return new ImageRun({
     type: 'png',
     data: Buffer.from(BRAND_MARK_PNG_BASE64, 'base64'),
@@ -171,7 +181,7 @@ function toCount(value: unknown): number {
 }
 
 /** 统一换行符、去掉首尾空白并按需截断。 */
-function limitText(value: unknown, maxLength = MAX_TEXT): string {
+export function limitText(value: unknown, maxLength = MAX_TEXT): string {
   if (typeof value !== 'string') return '';
   const text = value.replace(/\r\n?/g, '\n').trim();
   if (text.length <= maxLength) return text;
@@ -179,14 +189,14 @@ function limitText(value: unknown, maxLength = MAX_TEXT): string {
 }
 
 /** 单行场景（标题、书名、题型、公式等）用：去掉换行并合并多余空白。 */
-function inlineText(value: unknown, maxLength = 200): string {
+export function inlineText(value: unknown, maxLength = 200): string {
   return limitText(value, maxLength)
     .replace(/\n+/g, ' ')
     .replace(/\s{2,}/g, ' ');
 }
 
 /** 页码只接受正整数，其余（null / 0 / NaN / 负数）一律视为未知。 */
-function pageNumber(value: unknown): number | null {
+export function pageNumber(value: unknown): number | null {
   const page = Number(value);
   if (!Number.isFinite(page) || page <= 0) return null;
   const rounded = Math.round(page);
@@ -226,7 +236,7 @@ function tint(hex: string, keep: number): string {
  * 强调色在文字上的版本：亮色（如英语的琥珀色）直接写字对比度不够，
  * 会按亮度压暗到可读区间；深色强调色保持原样。
  */
-function accentTextColor(accent: string): string {
+export function accentTextColor(accent: string): string {
   const red = parseInt(accent.slice(0, 2), 16);
   const green = parseInt(accent.slice(2, 4), 16);
   const blue = parseInt(accent.slice(4, 6), 16);
@@ -236,7 +246,7 @@ function accentTextColor(accent: string): string {
   return hexFromRgb(red * scale, green * scale, blue * scale);
 }
 
-function formatDate(timestamp: unknown): string {
+export function formatDate(timestamp: unknown): string {
   const value = Number(timestamp);
   const date = new Date(Number.isFinite(value) && value > 0 ? value : Date.now());
   if (Number.isNaN(date.getTime())) return '';
@@ -245,7 +255,7 @@ function formatDate(timestamp: unknown): string {
 }
 
 /** 页数估算需要真实字体宽度；取 Windows 常见字体，缺字体时退回内置宽度表。 */
-function pageEstimationFonts(): Array<{ data: Uint8Array; name?: string }> {
+export function pageEstimationFonts(): Array<{ data: Uint8Array; name?: string }> {
   const candidates: Array<[string, string]> = [
     ['C:\\Windows\\Fonts\\simkai.ttf', '楷体'],
     ['C:\\Windows\\Fonts\\msyh.ttc', '微软雅黑'],
@@ -263,7 +273,7 @@ function pageEstimationFonts(): Array<{ data: Uint8Array; name?: string }> {
 }
 
 /** 与 electron/lib/paths.ts 保持一致的 Windows 文件名清洗（本模块要能脱离 Electron 独立打包）。 */
-function sanitizeFileName(name: unknown, fallback = 'ATLAS 笔记'): string {
+export function sanitizeFileName(name: unknown, fallback = 'ATLAS 笔记'): string {
   const cleaned = (typeof name === 'string' ? name : '')
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -273,7 +283,7 @@ function sanitizeFileName(name: unknown, fallback = 'ATLAS 笔记'): string {
 }
 
 /** 生成不覆盖已有文件的路径：重名时依次追加 (2)、(3)… */
-function uniqueOutputPath(dir: string, base: string): string {
+export function uniqueOutputPath(dir: string, base: string): string {
   fs.mkdirSync(dir, { recursive: true });
   let candidate = path.join(dir, `${base}.docx`);
   let index = 2;
@@ -306,7 +316,7 @@ interface ImageSize {
   height: number;
 }
 
-interface ImageAsset extends ImageSize {
+export interface ImageAsset extends ImageSize {
   data: Buffer;
   type: 'jpg' | 'png';
 }
@@ -407,7 +417,7 @@ function loadImageAsset(dataRoot: string, relPath: unknown): ImageAsset | null {
  * 依次尝试若干候选相对路径，返回第一张能读出来的图片。
  * 用于题干/出处截图缺失时回退到整页原图。
  */
-function loadFirstImage(
+export function loadFirstImage(
   ctx: RenderContext,
   candidates: unknown[],
 ): { asset: ImageAsset; relPath: string } | null {
@@ -420,7 +430,7 @@ function loadFirstImage(
 }
 
 /** 从 notebook.sourceImages 里按 sourceImageId / 页码找整页图，供图片兜底使用。 */
-function findSourceImageRelPath(
+export function findSourceImageRelPath(
   ctx: RenderContext,
   sourceImageId: string | null | undefined,
   page: number | null,
@@ -460,7 +470,7 @@ function fitImageSize(asset: ImageAsset, maxWidth: number, maxHeight: number): D
   };
 }
 
-function imageParagraph(asset: ImageAsset, maxWidth: number, maxHeight: number): Paragraph {
+export function imageParagraph(asset: ImageAsset, maxWidth: number, maxHeight: number): Paragraph {
   const size = fitImageSize(asset, maxWidth, maxHeight);
   return new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -480,7 +490,7 @@ function imageParagraph(asset: ImageAsset, maxWidth: number, maxHeight: number):
 /* ------------------------------------------------------------------ */
 
 /** 段落属性（不含 children / text），用于 richParagraphs 的段落级样式。 */
-type ParagraphExtras = Omit<IParagraphOptions, 'children' | 'text'>;
+export type ParagraphExtras = Omit<IParagraphOptions, 'children' | 'text'>;
 
 /**
  * 行内混排入口：普通 TextRun + Word 原生公式（Math）。
@@ -495,7 +505,7 @@ function richRuns(text: string, owner: MathOwner, ctx: RenderContext, style: Tex
  * display 公式（`$$...$$` / `\[...\]` / 独占一行）会得到「段落内仅含 Math」的
  * 独立段落；行内公式仍与文字混排在同一段。
  */
-function richParagraphs(
+export function richParagraphs(
   text: string,
   owner: MathOwner,
   ctx: RenderContext,
@@ -512,7 +522,7 @@ function richParagraphs(
 }
 
 /** 正文段落入口：带缩进 / 颜色 / 间距的 richParagraphs 封装。 */
-function bodyParagraphs(
+export function bodyParagraphs(
   text: string,
   owner: MathOwner,
   ctx: RenderContext,
@@ -525,7 +535,7 @@ function bodyParagraphs(
 }
 
 /** 「【原题】」「【解题步骤】」这类小标题：加粗 + 强调色，并尽量和下一段同页。 */
-function fieldLabel(label: string, accentText: string): Paragraph {
+export function fieldLabel(label: string, accentText: string): Paragraph {
   return new Paragraph({
     keepNext: true,
     spacing: { before: 260, after: 80 },
@@ -581,7 +591,7 @@ function formulaParagraphs(value: string, owner: MathOwner, ctx: RenderContext, 
 }
 
 /** 极细的分隔线，用于题目/画书条目之间，保持克制的呼吸感。 */
-function hairlineParagraph(): Paragraph {
+export function hairlineParagraph(): Paragraph {
   return new Paragraph({
     spacing: { before: 60, after: 160 },
     border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: HAIRLINE, space: 6 } },
@@ -593,7 +603,7 @@ function hairlineParagraph(): Paragraph {
 /* 文档样式                                                             */
 /* ------------------------------------------------------------------ */
 
-function documentStyles(): IStylesOptions {
+export function documentStyles(): IStylesOptions {
   return {
     default: {
       document: {
@@ -657,7 +667,7 @@ interface DocumentStats {
 }
 
 /** 封面顶部：左上品牌信息 + 右上大号 ATLAS 字标（无边框网格）。 */
-function coverTopTable(): Table {
+export function coverTopTable(): Table {
   const cellMargins = { top: 0, bottom: 0, left: 0, right: 0 };
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
@@ -706,7 +716,7 @@ function coverTopTable(): Table {
 }
 
 /** 封面元数据：英文小标签 + 中文单位值，双列 + 细竖分隔线。 */
-function coverMetaTable(
+export function coverMetaTable(
   rows: Array<Array<{ label: string; value: string }>>,
 ): Table {
   const cellMargins = { top: 0, bottom: 90, left: 0, right: 180 };
@@ -762,12 +772,17 @@ function coverMetaTable(
   });
 }
 
+/** 封面变体：progressive = 原有学习报告；classified = 题型分类报告（v1.7）。 */
+type CoverVariant = 'progressive' | 'classified';
+
 function buildCover(
   notebook: Partial<Notebook>,
   _accent: string,
   subjectName: string,
   stats: DocumentStats,
   reportPageLabel: string,
+  variant: CoverVariant = 'progressive',
+  categoryLabel = '',
 ): Array<Paragraph | Table> {
   // 标题允许数据里自带换行：第一行作主标题，其余行作副标题，不丢信息。
   const rawName = (limitText(notebook.name, 80) || 'ATLAS 笔记').replace(/\r/g, '');
@@ -850,7 +865,7 @@ function buildCover(
       spacing: { before: 0, after: 300 },
       children: [
         new TextRun({
-          text: 'STUDY REPORT',
+          text: variant === 'classified' ? 'CATEGORIZED REPORT' : 'STUDY REPORT',
           size: 17,
           color: BRAND_BLUE,
           characterSpacing: 60,
@@ -860,36 +875,62 @@ function buildCover(
     }),
   );
 
+  // v1.7：分类报告在蓝色短线之后增加一行题型标签，和递进报告一眼可分。
+  if (variant === 'classified') {
+    children.push(
+      new Paragraph({
+        spacing: { before: 0, after: 240 },
+        keepLines: true,
+        children: [
+          new TextRun({
+            text: categoryLabel || '未选择题型',
+            size: 24,
+            bold: true,
+            color: BRAND_BLUE,
+            font: FONT_COVER_RUN,
+          }),
+        ],
+      }),
+    );
+  }
+
   // 元数据：保留现有全部统计字段，英文小标签 + 中文单位值，双列 + 细竖线。
-  children.push(
-    coverMetaTable([
-      [
-        { label: 'DATE', value: created || '—' },
-        { label: 'SUBJECT', value: subjectName || '—' },
-      ],
-      [
-        { label: 'PAGES', value: reportPageLabel },
-        { label: 'SOURCE IMAGES', value: `${stats.images} 张` },
-      ],
-      [
-        { label: 'QUESTIONS', value: `${stats.questions} 道` },
-        { label: 'BOOK', value: bookName || '—' },
-      ],
-    ]),
-  );
+  const metaRows: Array<Array<{ label: string; value: string }>> = [
+    [
+      { label: 'DATE', value: created || '—' },
+      { label: 'SUBJECT', value: subjectName || '—' },
+    ],
+    [
+      { label: 'PAGES', value: reportPageLabel },
+      { label: 'SOURCE IMAGES', value: `${stats.images} 张` },
+    ],
+    [
+      { label: 'QUESTIONS', value: `${stats.questions} 道` },
+      { label: 'BOOK', value: bookName || '—' },
+    ],
+  ];
+  // v1.7：分类报告多一行 CATEGORIES / REPORT TYPE（递进报告保持 v1.6.3 的 3 行元数据）。
+  if (variant === 'classified') {
+    metaRows.push([
+      { label: 'CATEGORIES', value: categoryLabel || '—' },
+      { label: 'REPORT TYPE', value: '题型分类报告' },
+    ]);
+  }
+  children.push(coverMetaTable(metaRows));
 
   return children;
 }
 
 /** 封面页脚：品牌宣言固定在页面左下，长标题也不会把它挤出封面。 */
-function buildCoverFooter(): Footer {
+export function buildCoverFooter(): Footer {
   return new Footer({
     children: [
       new Paragraph({
         spacing: { before: 0, after: 80 },
         children: [
           new TextRun({
-            text: '记录所见，构建所知。',
+            // v1.7：三种文档封面统一改为「無限進步」（繁体，不得写「无限进步」）。
+            text: '無限進步',
             size: 26,
             bold: true,
             color: NAVY,
@@ -905,7 +946,7 @@ function buildCoverFooter(): Footer {
 /* 笔记精要                                                             */
 /* ------------------------------------------------------------------ */
 
-interface RenderContext {
+export interface RenderContext {
   dataRoot: string;
   accent: string;
   accentText: string;
@@ -1848,7 +1889,7 @@ function buildTraceAppendix(notebook: Partial<Notebook>): Paragraph[] {
 }
 
 /** 导出结果里的截图状态统计（与正文展示同源，避免两套口径）。 */
-function summarizeScreenshots(notebook: Partial<Notebook>): NonNullable<ExportResult['screenshots']> {
+export function summarizeScreenshots(notebook: Partial<Notebook>): NonNullable<ExportResult['screenshots']> {
   const questions = objectItems<QuestionItem>(notebook.questions);
   const stats: NonNullable<ExportResult['screenshots']> = {
     total: questions.length,
@@ -1965,6 +2006,17 @@ function emptyStateParagraphs(): Paragraph[] {
   ];
 }
 
+/** 把 PartBlock 列表排成正文：章节间 PageBreak，每章复用 partHeaderParagraphs。 */
+function renderParts(parts: PartBlock[], ctx: RenderContext): Paragraph[] {
+  const children: Paragraph[] = [];
+  parts.forEach((part, index) => {
+    if (index > 0) children.push(new Paragraph({ children: [new PageBreak()] }));
+    children.push(...partHeaderParagraphs(index + 1, part, ctx));
+    children.push(...part.children);
+  });
+  return children;
+}
+
 function buildBody(notebook: Partial<Notebook>, ctx: RenderContext): Paragraph[] {
   const parts: PartBlock[] = [];
   const notes = buildNotesPart(notebook, ctx);
@@ -1974,21 +2026,101 @@ function buildBody(notebook: Partial<Notebook>, ctx: RenderContext): Paragraph[]
 
   if (parts.length === 0) return emptyStateParagraphs();
 
-  const children: Paragraph[] = [];
-  parts.forEach((part, index) => {
-    if (index > 0) children.push(new Paragraph({ children: [new PageBreak()] }));
-    children.push(...partHeaderParagraphs(index + 1, part, ctx));
-    children.push(...part.children);
-  });
   // v1.6.3：正文已有题目识别码与软件端检索，不再输出「题目与原图溯源」附录。
-  return children;
+  return renderParts(parts, ctx);
+}
+
+/* ------------------------------------------------------------------ */
+/* v1.7：题型分类报告                                                   */
+/* ------------------------------------------------------------------ */
+
+interface ClassifiedPlan {
+  /** shared/question-type 的统一选择计划（分类报告与试卷共用同一套语义）。 */
+  plan: CategorySelectionPlan;
+  /** 实际非空的题型（按统一顺序）；未选中/为空的题型不生成章节。 */
+  categories: QuestionCategory[];
+  /** 收入文档的题目数。 */
+  questions: number;
+  /** 题型无法确定、未收入分类报告的题目数（不得静默丢弃）。 */
+  skippedUncategorized: number;
+}
+
+/**
+ * 计算分类报告要包含哪些题目。
+ *
+ * 语义全部来自 `shared/question-type`：
+ * - 人工确认 > 已存题型 > 既有 type 文字 > 内容特征 > null（不猜测）；
+ * - 题组整体归类，不拆散父子题；
+ * - 未选中的题型不生成章节；全部选中的题型都没有题目时抛中文错误。
+ */
+function resolveClassifiedPlan(
+  questions: QuestionItem[],
+  requested: unknown,
+  overrides: Record<string, QuestionCategory> | undefined,
+): ClassifiedPlan {
+  const requestedCategories = normalizeCategoryList(requested);
+  if (requestedCategories.length === 0) {
+    throw new Error('请至少选择一种题型');
+  }
+  const plan = planCategorySelection(questions, requestedCategories, { overrides });
+  const categories = requestedCategories.filter((category) => plan.selectedCounts[category] > 0);
+  if (categories.length === 0) {
+    throw new Error('所选题型没有匹配的题目');
+  }
+  return {
+    plan,
+    categories,
+    questions: plan.selectedQuestions.length,
+    skippedUncategorized: plan.uncertainCount,
+  };
+}
+
+/** 分类报告正文：笔记精要（若有）→ 每个选中且非空题型一个章节（题内渲染复用 questionParagraphs）。 */
+function buildClassifiedBody(
+  notebook: Partial<Notebook>,
+  ctx: RenderContext,
+  classified: ClassifiedPlan,
+): Paragraph[] {
+  const parts: PartBlock[] = [];
+  const notes = buildNotesPart(notebook, ctx);
+  if (notes) parts.push(notes);
+
+  for (const category of classified.categories) {
+    // selectedGroups 已按 notebook.questions 原始顺序排列；题组整体归档，不拆散父子题。
+    const categoryQuestions: QuestionItem[] = [];
+    for (const group of classified.plan.selectedGroups) {
+      if (group.category !== category) continue;
+      categoryQuestions.push(...group.questions);
+    }
+    if (categoryQuestions.length === 0) continue;
+
+    const children: Paragraph[] = [];
+    categoryQuestions.forEach((question, index) => {
+      if (index > 0) children.push(hairlineParagraph());
+      children.push(...questionParagraphs(question, index, ctx));
+    });
+    parts.push({
+      title: QUESTION_CATEGORY_LABEL[category],
+      eyebrow: QUESTION_CATEGORY_EN[category],
+      subtitle: `共 ${categoryQuestions.length} 道题 · 保留原题、答案与解析`,
+      children,
+    });
+  }
+
+  if (parts.length === 0) return emptyStateParagraphs();
+  return renderParts(parts, ctx);
+}
+
+/** 封面题型标签：`选择题 · 计算题 · 解答题`（按统一顺序完整列出，不省略）。 */
+function categoryCoverLabel(categories: QuestionCategory[]): string {
+  return categories.map((category) => QUESTION_CATEGORY_LABEL[category]).join(' · ');
 }
 
 /* ------------------------------------------------------------------ */
 /* 页眉页脚 / 两个分节                                                  */
 /* ------------------------------------------------------------------ */
 
-function buildHeader(notebook: Partial<Notebook>): Header {
+export function buildHeader(notebook: Partial<Notebook>): Header {
   const fullName = inlineText(notebook.name, 80) || 'ATLAS 笔记';
   // 页眉空间有限：超长标题截断并加省略号，避免和右侧日期挤在一起。
   const nameChars = Array.from(fullName);
@@ -2012,7 +2144,7 @@ function buildHeader(notebook: Partial<Notebook>): Header {
   });
 }
 
-function buildFooter(accentText: string, subjectName: string): Footer {
+export function buildFooter(accentText: string, subjectName: string): Footer {
   return new Footer({
     children: [
       new Paragraph({
@@ -2045,9 +2177,9 @@ function buildFooter(accentText: string, subjectName: string): Footer {
   });
 }
 
-type PageProperties = NonNullable<NonNullable<ISectionOptions['properties']>['page']>;
+export type PageProperties = NonNullable<NonNullable<ISectionOptions['properties']>['page']>;
 
-function pageOptions(withPageNumbers: boolean): PageProperties {
+export function pageOptions(withPageNumbers: boolean): PageProperties {
   return {
     size: { width: PAGE_WIDTH, height: PAGE_HEIGHT },
     margin: {
@@ -2062,20 +2194,32 @@ function pageOptions(withPageNumbers: boolean): PageProperties {
   };
 }
 
+interface SectionVariant {
+  mode: 'progressive' | 'classified';
+  /** classified 模式使用：实际收入文档的题型与题目。 */
+  classified?: ClassifiedPlan;
+}
+
 function buildSections(
   notebook: Partial<Notebook>,
   ctx: RenderContext,
   subjectName: string,
   reportPageLabel: string,
+  variant: SectionVariant = { mode: 'progressive' },
 ): ISectionOptions[] {
+  const stats = summarizeNotebook(notebook);
   const cover = buildCover(
     notebook,
     ctx.accent,
     subjectName,
-    summarizeNotebook(notebook),
+    variant.classified ? { ...stats, questions: variant.classified.questions } : stats,
     reportPageLabel,
+    variant.mode,
+    variant.classified ? categoryCoverLabel(variant.classified.categories) : '',
   );
-  const body = buildBody(notebook, ctx);
+  const body = variant.classified
+    ? buildClassifiedBody(notebook, ctx, variant.classified)
+    : buildBody(notebook, ctx);
 
   return [
     {
@@ -2125,7 +2269,7 @@ function summarizeNotebook(notebook: Partial<Notebook>): DocumentStats {
 /* ------------------------------------------------------------------ */
 
 /** 导出后的公式诊断日志：warn 级别记录，不阻断文档生成。 */
-function logMathDiagnostics(
+export function logMathDiagnostics(
   summary: ReturnType<typeof summarizeMathDiagnostics>,
   verification: ReturnType<typeof verifyDocxMath>,
   reportPath: string,
@@ -2151,22 +2295,45 @@ function logMathDiagnostics(
 }
 
 /**
- * 导出一本笔记为 Word 文档。
+ * 导出一本笔记为 Word 文档（v1.7：递进报告 / 题型分类报告）。
+ *
+ * - 默认 `mode='progressive'`：与 v1.6.3 行为一致（唯一视觉差异是封面页脚宣传语「無限進步」）；
+ * - `mode='classified'`：使用 shared/question-type 的统一分类计划，每个选中且非空的题型一个章节，
+ *   章节内复用 questionParagraphs（原题/答案/步骤/解析/知识点/公式/页码/题号/识别码全部保留）。
  *
  * @param notebook 完整的笔记数据
  * @param options.dataRoot 数据根目录（notebook 里的图片路径都相对于它）
  * @param options.outDir 输出目录（函数内会自动创建）
+ * @param options.mode 文档模式，缺省 progressive（旧调用完全向后兼容）
+ * @param options.categories classified 模式包含的题型（至少一种）
+ * @param options.categoryOverrides 人工确认的题型覆盖（key = questionId）
  * @returns 绝对路径、文件名与字节数；重名时文件名自动追加 (2)、(3)…
  */
 export async function exportNotebookWord(
   notebook: Notebook,
-  options: { dataRoot: string; outDir: string },
+  options: {
+    dataRoot: string;
+    outDir: string;
+    mode?: 'progressive' | 'classified';
+    categories?: QuestionCategory[];
+    categoryOverrides?: Record<string, QuestionCategory>;
+  },
 ): Promise<ExportResult> {
   const source = (notebook ?? {}) as Partial<Notebook>;
   const dataRoot = path.resolve(options?.dataRoot || '.');
   const outDir = path.resolve(
     options?.outDir || path.join(dataRoot, '04-输出', 'Word'),
   );
+  const questions = objectItems<QuestionItem>(source.questions);
+
+  // classified 先做校验：categories 为空/无匹配题目时抛出中文错误，不生成空文档。
+  const classified = options?.mode === 'classified'
+    ? resolveClassifiedPlan(questions, options?.categories, options?.categoryOverrides)
+    : null;
+  const mode: 'progressive' | 'classified' = classified ? 'classified' : 'progressive';
+  const variant: SectionVariant = classified
+    ? { mode: 'classified', classified }
+    : { mode: 'progressive' };
 
   const subject = subjectMeta(source.subject ?? 'other');
   const subjectName = inlineText(source.customSubject, 40) || subject.name;
@@ -2184,6 +2351,13 @@ export async function exportNotebookWord(
   };
 
   const displayName = inlineText(source.name, 80) || 'ATLAS 笔记';
+  const isClassified = classified !== null;
+  const documentTitle = isClassified
+    ? `${displayName} · ATLAS 题型分类报告`
+    : `${displayName} · ATLAS 学习笔记`;
+  const documentDescription = isClassified
+    ? '由 ATLAS 自动导出的题型分类报告'
+    : '由 ATLAS 自动导出的学习笔记';
   // 第一遍：用 docx 排版估算真实的报告页数。封面上的 PAGES 必须是最终 Word 页数，
   // 不能再用来源照片页数；估算结果会写死进第二遍的封面，Word 打开即正确。
   let estimatedPageCount: number | undefined;
@@ -2198,12 +2372,12 @@ export async function exportNotebookWord(
   const firstContext: RenderContext = { ...baseCtx, diagnostics: createDiagnosticsCollector() };
   const firstDocument = new Document({
     creator: 'ATLAS',
-    title: `${displayName} · ATLAS 学习笔记`,
+    title: documentTitle,
     subject: subjectName,
-    description: '由 ATLAS 自动导出的学习笔记',
+    description: documentDescription,
     pageNumbers: captureEstimator,
     styles: documentStyles(),
-    sections: buildSections(source, firstContext, subjectName, '— 页'),
+    sections: buildSections(source, firstContext, subjectName, '— 页', variant),
   });
   await Packer.toBuffer(firstDocument);
 
@@ -2212,15 +2386,19 @@ export async function exportNotebookWord(
   const ctx: RenderContext = { ...baseCtx, diagnostics };
   const document = new Document({
     creator: 'ATLAS',
-    title: `${displayName} · ATLAS 学习笔记`,
+    title: documentTitle,
     subject: subjectName,
-    description: '由 ATLAS 自动导出的学习笔记',
+    description: documentDescription,
     styles: documentStyles(),
-    sections: buildSections(source, ctx, subjectName, reportPageLabel),
+    sections: buildSections(source, ctx, subjectName, reportPageLabel, variant),
   });
 
   const buffer = await Packer.toBuffer(document);
-  const target = uniqueOutputPath(outDir, sanitizeFileName(source.name));
+  // 分类报告固定文件名「<笔记名>-题型分类报告.docx」；递进报告保持 v1.6.3 的「<笔记名>.docx」。
+  const outputBase = isClassified
+    ? sanitizeFileName(`${displayName}-题型分类报告`)
+    : sanitizeFileName(source.name);
+  const target = uniqueOutputPath(outDir, outputBase);
   fs.writeFileSync(target, buffer);
 
   // v1.4：导出后自动做 DOCX 公式校验，写 <docx>.math-check.json，返回 ExportResult.math
@@ -2256,10 +2434,21 @@ export async function exportNotebookWord(
   }
   logMathDiagnostics(mathSummary, verification, reportPath);
 
+  // v1.7：mode / categories / questions / skippedUncategorized 必须如实填写。
+  const progressiveCounts = classified ? null : countQuestionsByCategory(questions).counts;
+  const categories: QuestionCategory[] = classified
+    ? classified.categories
+    : QUESTION_CATEGORIES.filter((category) => (progressiveCounts?.[category] ?? 0) > 0);
+
   return {
     path: target,
     filename: path.basename(target),
     bytes: fs.statSync(target).size,
+    mode,
+    categories,
+    questions: classified ? classified.questions : questions.length,
+    // 分类报告不收入未分类题目，但数量必须显式返回，界面据此提示、不得静默丢弃。
+    skippedUncategorized: classified ? classified.skippedUncategorized : 0,
     math: {
       formulas: mathSummary.formulas,
       rendered: mathSummary.rendered,
@@ -2268,7 +2457,9 @@ export async function exportNotebookWord(
       reportPath,
     },
     // v1.4 Track B/F：题目截图状态统计与恢复报告位置（与正文截图状态提示同源）
-    screenshots: summarizeScreenshots(source),
+    screenshots: summarizeScreenshots(
+      classified ? { ...source, questions: classified.plan.selectedQuestions } : source,
+    ),
   };
 }
 

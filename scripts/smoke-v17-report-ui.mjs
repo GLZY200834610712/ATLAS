@@ -1,0 +1,363 @@
+#!/usr/bin/env node
+/**
+ * ATLAS v1.7.0 · 数学报告方式 / 题型分类报告 / 自主练习试卷 真机 UI 冒烟（无 API）
+ *
+ * 用打包后的 ATLAS.exe（默认 E:\ATLAS\01-程序\ATLAS\ATLAS.exe）+ Playwright Electron 驱动：
+ * 1. importDemo 得到数学示例笔记（2 道解答题）；
+ * 2. 「生成报告」→ 选择「题型分类报告」→ 生成分类报告；
+ * 3. 「试卷模式」→ 生成自主练习试卷；
+ * 4. 「生成报告」→ 递进报告（默认）→ 生成原有递进报告；
+ * 5. 校验：空题型禁用生成、取消不生成、生成中的加载/禁用、三份 docx 的封面/字段/答案隔离/识别码。
+ *
+ * 用法：
+ *   $node scripts/smoke-v17-report-ui.mjs
+ * 环境变量：ATLAS_SMOKE_EXE 可覆盖 exe 路径。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { _electron as electron } from 'playwright-core';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const APP_EXE = process.env.ATLAS_SMOKE_EXE || 'E:\\ATLAS\\01-程序\\ATLAS\\ATLAS.exe';
+const SMOKE_ROOT = path.join(ROOT, '.v17-smoke-root');
+const EVIDENCE_DIR = 'E:\\ATLAS\\09-技术文档\\验收v1.7';
+const EVIDENCE = path.join(EVIDENCE_DIR, 'ui-smoke-evidence.json');
+const SHOT_DIR = path.join(EVIDENCE_DIR, '预览');
+const COPY_DIR = path.join(EVIDENCE_DIR, 'ui-文档');
+const NOTEBOOK_NAME = '高等数学 · 导数与立体几何';
+
+const checks = [];
+let app;
+let page;
+
+function check(name, ok, detail) {
+  checks.push({ name, ok: Boolean(ok), ...(detail !== undefined ? { detail: String(detail) } : {}) });
+  console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? `  [${detail}]` : ''}`);
+  if (!ok) throw new Error(`断言失败：${name}${detail !== undefined ? `（${detail}）` : ''}`);
+}
+
+/* ---------------------------- DOCX 读取（纯 Node） ---------------------------- */
+
+function readZipEntries(buffer) {
+  const entries = new Map();
+  let eocd = -1;
+  const minOffset = Math.max(0, buffer.length - 22 - 0xffff);
+  for (let offset = buffer.length - 22; offset >= minOffset; offset -= 1) {
+    if (buffer.readUInt32LE(offset) === 0x06054b50) {
+      eocd = offset;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error('不是有效的 ZIP/DOCX');
+  const total = buffer.readUInt16LE(eocd + 10);
+  let cursor = buffer.readUInt32LE(eocd + 16);
+  for (let index = 0; index < total; index += 1) {
+    if (buffer.readUInt32LE(cursor) !== 0x02014b50) throw new Error('ZIP 中央目录损坏');
+    const method = buffer.readUInt16LE(cursor + 10);
+    const compressedSize = buffer.readUInt32LE(cursor + 20);
+    const nameLength = buffer.readUInt16LE(cursor + 28);
+    const extraLength = buffer.readUInt16LE(cursor + 30);
+    const commentLength = buffer.readUInt16LE(cursor + 32);
+    const localOffset = buffer.readUInt32LE(cursor + 42);
+    const name = buffer.toString('utf8', cursor + 46, cursor + 46 + nameLength);
+    const localNameLength = buffer.readUInt16LE(localOffset + 26);
+    const localExtraLength = buffer.readUInt16LE(localOffset + 28);
+    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    const compressed = buffer.subarray(dataStart, dataStart + compressedSize);
+    let data;
+    if (method === 0) data = Buffer.from(compressed);
+    else if (method === 8) data = zlib.inflateRawSync(compressed);
+    else throw new Error(`不支持的 ZIP 压缩方式 ${method}`);
+    entries.set(name, data);
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  return entries;
+}
+
+function visibleText(xml) {
+  const chunks = [];
+  const pattern = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g;
+  let match;
+  while ((match = pattern.exec(xml)) !== null) {
+    chunks.push(
+      match[1]
+        .replace(/&#x([0-9a-fA-F]+);/g, (_m, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+        .replace(/&#([0-9]+);/g, (_m, dec) => String.fromCodePoint(Number.parseInt(dec, 10)))
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&amp;/g, '&'),
+    );
+  }
+  return chunks.join('');
+}
+
+function readDocx(filePath) {
+  const buffer = fs.readFileSync(filePath);
+  const entries = readZipEntries(buffer);
+  const documentXml = entries.get('word/document.xml').toString('utf8');
+  const footerXml = [...entries]
+    .filter(([name]) => /^word\/footer\d*\.xml$/.test(name))
+    .map(([, data]) => data.toString('utf8'))
+    .join('\n');
+  return {
+    bytes: buffer.length,
+    text: visibleText(documentXml),
+    footers: visibleText(footerXml),
+    entries,
+  };
+}
+
+function waitFor(predicate, timeoutMs, intervalMs = 500) {
+  const deadline = Date.now() + timeoutMs;
+  return new Promise((resolve, reject) => {
+    const tick = () => {
+      try {
+        const value = predicate();
+        if (value) return resolve(value);
+      } catch {
+        /* 继续等 */
+      }
+      if (Date.now() > deadline) return reject(new Error(`等待超时（${timeoutMs}ms）`));
+      setTimeout(tick, intervalMs);
+    };
+    tick();
+  });
+}
+
+function outputDir() {
+  return path.join(SMOKE_ROOT, '04-输出', 'Word');
+}
+
+function listDocx() {
+  try {
+    return fs
+      .readdirSync(outputDir())
+      .filter((name) => name.toLowerCase().endsWith('.docx'));
+  } catch {
+    return [];
+  }
+}
+
+async function main() {
+  /* ---------------------------- 1. 隔离环境 ---------------------------- */
+  fs.rmSync(SMOKE_ROOT, { recursive: true, force: true });
+  fs.rmSync(SHOT_DIR, { recursive: true, force: true });
+  fs.rmSync(COPY_DIR, { recursive: true, force: true });
+  fs.mkdirSync(SHOT_DIR, { recursive: true });
+  fs.mkdirSync(COPY_DIR, { recursive: true });
+  for (const rel of [
+    'manifest.json',
+    '示例图片/数学/math-01.jpg',
+    '示例图片/数学/math-02.jpg',
+    '示例图片/数学/math-03.jpg',
+    '示例图片/英语/english-01.jpg',
+    '示例图片/英语/english-02.jpg',
+  ]) {
+    const from = path.join('E:\\ATLAS\\08-示例', ...rel.split('/'));
+    const to = path.join(SMOKE_ROOT, '08-示例', ...rel.split('/'));
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+  }
+  fs.mkdirSync(path.join(SMOKE_ROOT, '05-配置'), { recursive: true });
+
+  const env = { ...process.env, ATLAS_HOME: SMOKE_ROOT, ATLAS_DEV: '0' };
+  delete env.ELECTRON_RUN_AS_NODE;
+  delete env.ATLAS_DEV_URL;
+  app = await electron.launch({
+    executablePath: APP_EXE,
+    cwd: path.dirname(APP_EXE),
+    env,
+    timeout: 120_000,
+  });
+  page = await app.firstWindow({ timeout: 60_000 });
+  await page.waitForSelector('.app', { timeout: 30_000 });
+  const demo = await page.evaluate(() => window.atlas.notebooks.importDemo());
+  if (!demo?.id) throw new Error('importDemo 没有返回数学示例笔记');
+  const notebookId = demo.id;
+  console.log(`[smoke] 已导入示例笔记：${demo.name}（${notebookId}）`);
+
+  /* ---------------------------- 2. 打开数学笔记 ---------------------------- */
+  // 示例通过 IPC 导入，渲染层笔记库需要刷新（与 smoke-v15 一致：重载页面）。
+  await page.reload();
+  await page.waitForSelector('.app', { timeout: 30_000 });
+  await page.waitForSelector('.notebook-card', { timeout: 20_000 });
+  await page.locator('.notebook-card').filter({ hasText: '高等数学' }).first().click();
+  await page.waitForSelector('.notebook-hero', { timeout: 20_000 });
+  const reportBtn = page.getByRole('button', { name: '生成报告', exact: true });
+  const paperBtn = page.getByRole('button', { name: '试卷模式', exact: true });
+  await reportBtn.waitFor({ timeout: 15_000 });
+  check('数学笔记出现「生成报告」入口', await reportBtn.isVisible());
+  check('数学笔记出现独立「试卷模式」入口', await paperBtn.isVisible());
+  // 笔记库卡片上仍保留旧的「导出 Word」快捷入口（非数学路径不变）；这里只看数学笔记页头操作区。
+  check(
+    '数学笔记页头不再出现旧的「导出 Word」按钮（由生成报告/试卷模式替代）',
+    (await page.locator('.notebook-hero__actions').getByRole('button', { name: '导出 Word', exact: true }).count()) === 0,
+  );
+  await page.screenshot({ path: path.join(SHOT_DIR, 'v1.7-数学笔记入口.png') });
+
+  /* ---------------------------- 3. 取消不生成 ---------------------------- */
+  await reportBtn.click();
+  await page.waitForSelector('.report-dialog', { timeout: 10_000 });
+  const dialogText = await page.locator('.report-dialog').innerText();
+  check('报告弹窗先显示两种生成方式', dialogText.includes('递进报告') && dialogText.includes('题型分类报告'));
+  check('报告默认选中递进报告', (await page.locator('.report-dialog__mode.is-active').innerText()).includes('递进报告'));
+  await page.locator('.report-dialog').getByRole('button', { name: '取消', exact: true }).click();
+  await page.waitForSelector('.report-dialog', { state: 'detached', timeout: 10_000 });
+  check('取消后弹窗关闭且未生成文件', listDocx().length === 0, listDocx().join(','));
+
+  /* ---------------------------- 4. 题型分类报告 ---------------------------- */
+  await reportBtn.click();
+  await page.waitForSelector('.report-dialog', { timeout: 10_000 });
+  await page.locator('.report-dialog__mode').filter({ hasText: '题型分类报告' }).click();
+  await page.waitForSelector('.report-dialog__types', { timeout: 10_000 });
+  const typeRows = await page.locator('.report-dialog__type').allInnerTexts();
+  check('分类报告显示四个题型与题数', typeRows.length === 4, typeRows.map((row) => row.replace(/\s+/g, ' ').trim()).join(' | '));
+  const rowsText = typeRows.join('\n');
+  check('四题型计数正确（示例为 2 道解答题）', rowsText.includes('解答题') && rowsText.includes('2 道'), rowsText.replace(/\s+/g, ' ').slice(0, 120));
+  check('空题型标注「无匹配题目」', rowsText.includes('无匹配题目'));
+  await page.screenshot({ path: path.join(SHOT_DIR, 'v1.7-分类报告弹窗.png') });
+
+  // 全选 → 取消全选 → 只勾 0 题的选择题 → 生成按钮应禁用
+  await page.locator('.report-dialog').getByRole('button', { name: '取消全选', exact: true }).click();
+  const choices = page.locator('.report-dialog__type');
+  await choices.filter({ hasText: '选择题' }).locator('input[type=checkbox]').check();
+  await page.waitForTimeout(200);
+  check('所选题型 0 题时禁用生成并提示', await page.locator('.sheet__foot-actions .btn--primary').isDisabled());
+  const zeroStatus = await page.locator('.report-dialog__status').innerText();
+  check('0 题状态提示可读', zeroStatus.includes('没有匹配的题目'), zeroStatus.replace(/\s+/g, ' '));
+
+  // 只选解答题 → 生成
+  await choices.filter({ hasText: '选择题' }).locator('input[type=checkbox]').uncheck();
+  await choices.filter({ hasText: '解答题' }).locator('input[type=checkbox]').check();
+  await page.waitForTimeout(200);
+  const generateBtn = page.locator('.sheet__foot-actions .btn--primary');
+  check('勾选有题题型后可生成', !(await generateBtn.isDisabled()));
+  await generateBtn.click();
+  // 生成中：按钮禁用 + 加载文案
+  await page.waitForTimeout(300);
+  const generating = await page.locator('.report-dialog').count();
+  if (generating > 0) {
+    const busyText = await page.locator('.report-dialog').innerText();
+    check('生成中显示加载反馈且禁止关闭/重复点击', busyText.includes('正在生成') && (await page.locator('.sheet__foot-actions .btn--primary').isDisabled()));
+    await page.screenshot({ path: path.join(SHOT_DIR, 'v1.7-分类报告生成中.png') });
+  } else {
+    check('生成很快完成（<300ms 无法捕获加载态）', true, '已直接关闭，由任务卡/文档结果验证');
+  }
+  await waitFor(() => !fs.existsSync(path.join(SMOKE_ROOT, '04-输出', 'Word')) ? false : listDocx().some((name) => name.includes('-题型分类报告')), 180_000);
+  const classifiedName = listDocx().find((name) => name.includes('-题型分类报告'));
+  check('分类报告文件已生成', Boolean(classifiedName), classifiedName);
+  const classified = readDocx(path.join(outputDir(), classifiedName));
+  check('分类报告封面：CATEGORIZED REPORT', classified.text.includes('CATEGORIZED REPORT'));
+  check('分类报告封面宣传语：無限進步（繁体）', classified.footers.includes('無限進步') && !classified.footers.includes('无限进步'));
+  check('分类报告保留答案/步骤/解析', ['【原题】', '【解题步骤】', '【答案】', '【解析】'].every((label) => classified.text.includes(label)));
+  check('分类报告只包含解答题章节（无其他题型章节）', classified.text.includes('解答题') && !classified.text.includes('MULTIPLE CHOICE') && !classified.text.includes('FILL IN THE BLANK'));
+  check('分类报告含识别码', /ATL-[0-9A-F]{12}/.test(classified.text));
+  const classifiedSnapshot = { file: classifiedName, bytes: classified.bytes };
+  fs.copyFileSync(path.join(outputDir(), classifiedName), path.join(COPY_DIR, classifiedName));
+  await page.waitForTimeout(1200);
+
+  /* ---------------------------- 5. 自主练习试卷 ---------------------------- */
+  await paperBtn.click();
+  await page.waitForSelector('.report-dialog', { timeout: 10_000 });
+  const paperText = await page.locator('.report-dialog').innerText();
+  check('试卷模式弹窗标题与说明', paperText.includes('自主练习试卷') && paperText.includes('不含答案与解析'));
+  await page.screenshot({ path: path.join(SHOT_DIR, 'v1.7-试卷模式弹窗.png') });
+  check('试卷模式默认四题型全选，已选 2 道题', paperText.includes('共 2 道题'), paperText.replace(/\s+/g, ' ').slice(0, 160));
+  await page.locator('.sheet__foot-actions .btn--primary').click();
+  await waitFor(() => listDocx().some((name) => name.includes('-自主练习试卷')), 180_000);
+  const examName = listDocx().find((name) => name.includes('-自主练习试卷'));
+  check('试卷文件已生成', Boolean(examName), examName);
+  const exam = readDocx(path.join(outputDir(), examName));
+  check('试卷封面：PRACTICE PAPER + 自主练习试卷', exam.text.includes('PRACTICE PAPER') && exam.text.includes('自主练习试卷'));
+  check('试卷封面宣传语：無限進步', exam.footers.includes('無限進步') && !exam.footers.includes('无限进步'));
+  check('试卷无答案/解析/步骤标签', !['【答案】', '【解题步骤】', '【解析】', '【知识点】', '【运用公式】'].some((label) => exam.text.includes(label)));
+  check('试卷每题显示来源页码', /来源页码：第 \d+ 页/.test(exam.text));
+  check('试卷每题显示唯一识别码', /唯一识别码：ATL-[0-9A-F]{12}/.test(exam.text));
+  check('试卷含答题区', exam.text.includes('答题区'));
+  check('试卷含章节标题「第一部分」', /第[一二三四]部分/.test(exam.text));
+  const examSnapshot = { file: examName, bytes: exam.bytes };
+  fs.copyFileSync(path.join(outputDir(), examName), path.join(COPY_DIR, examName));
+  await page.waitForTimeout(1200);
+
+  /* ---------------------------- 6. 递进报告（兼容） ---------------------------- */
+  await reportBtn.click();
+  await page.waitForSelector('.report-dialog', { timeout: 10_000 });
+  const progressiveDialog = await page.locator('.report-dialog').innerText();
+  check('递进报告不展开题型选择', !progressiveDialog.includes('选择题型'));
+  await page.locator('.sheet__foot-actions .btn--primary').click();
+  await waitFor(() => listDocx().some((name) => name === `${NOTEBOOK_NAME}.docx`), 180_000);
+  const progressiveName = `${NOTEBOOK_NAME}.docx`;
+  check('递进报告文件已生成（文件名保持原名）', listDocx().includes(progressiveName), listDocx().join(','));
+  const progressive = readDocx(path.join(outputDir(), progressiveName));
+  check('递进报告封面：STUDY REPORT（保持原有视觉身份）', progressive.text.includes('STUDY REPORT'));
+  check('递进报告封面宣传语：無限進步', progressive.footers.includes('無限進步') && !progressive.footers.includes('无限进步'));
+  check('递进报告保留答案/步骤/解析', ['【原题】', '【解题步骤】', '【答案】', '【解析】'].every((label) => progressive.text.includes(label)));
+  check('递进报告包含全部 2 道题识别码', (progressive.text.match(/ATL-[0-9A-F]{12}/g) ?? []).length >= 2);
+  fs.copyFileSync(path.join(outputDir(), progressiveName), path.join(COPY_DIR, progressiveName));
+
+  /* ---------------------------- 7. 识别码互通 & 收尾 ---------------------------- */
+  const codesOf = (text) => [...new Set(text.match(/ATL-[0-9A-F]{12}/g) ?? [])].sort();
+  const codeSets = { progressive: codesOf(progressive.text), classified: codesOf(classified.text), exam: codesOf(exam.text) };
+  check(
+    '三份文档同一题识别码完全一致',
+    codeSets.progressive.length === 2 &&
+      JSON.stringify(codeSets.progressive) === JSON.stringify(codeSets.classified) &&
+      JSON.stringify(codeSets.progressive) === JSON.stringify(codeSets.exam),
+    JSON.stringify(codeSets),
+  );
+  check('全部三步生成后文件数 = 3（无重复生成）', listDocx().length === 3, listDocx().join(','));
+
+  const notebookAfter = await page.evaluate((id) => window.atlas.notebooks.get(id), notebookId);
+  check('生成后笔记仍可读取且题目数不变', notebookAfter?.questions?.length === 2);
+  check('生成后笔记未被破坏（仍有原图与题目文本）', notebookAfter.questions.every((q) => q.original && q.page));
+
+  return {
+    ok: true,
+    notebook: { id: notebookId, name: demo.name, questions: demo.questions?.length ?? null },
+    classified: classifiedSnapshot,
+    exam: examSnapshot,
+    progressive: { file: progressiveName, bytes: progressive.bytes },
+    codeSets,
+    screenshots: fs.readdirSync(SHOT_DIR),
+  };
+}
+
+const evidence = { version: '1.7.0', generatedAt: null, checks, error: null, result: null };
+try {
+  evidence.result = await main();
+} catch (error) {
+  evidence.error = error instanceof Error ? `${error.message}\n${error.stack ?? ''}` : String(error);
+  console.error('FAIL', error);
+  process.exitCode = 1;
+  try {
+    if (page) await page.screenshot({ path: path.join(SHOT_DIR, 'v1.7-失败现场.png') });
+  } catch {
+    /* ignore */
+  }
+} finally {
+  try {
+    await app?.close();
+  } catch {
+    /* ignore */
+  }
+  evidence.generatedAt = new Date().toISOString();
+  evidence.checks = checks;
+  evidence.totals = {
+    checks: checks.length,
+    passed: checks.filter((item) => item.ok).length,
+    failed: checks.filter((item) => !item.ok).length,
+  };
+  try {
+    fs.rmSync(SMOKE_ROOT, { recursive: true, force: true });
+  } catch {
+    /* ignore */
+  }
+  fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
+  fs.writeFileSync(EVIDENCE, `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
+  console.log(`[smoke] 断言 ${evidence.totals.passed}/${evidence.totals.checks} 通过；证据：${EVIDENCE}`);
+}

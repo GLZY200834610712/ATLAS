@@ -7,7 +7,9 @@ import type {
   ImageRegion,
   ManualScreenshotInput,
   Notebook,
+  PaperExportOptions,
   PublicSettings,
+  QuestionCategory,
   QuestionItem,
   QuestionLookupResult,
   ScopeGroup,
@@ -15,6 +17,7 @@ import type {
   SettingsPatch,
   ScreenshotStatus,
   SourceImage,
+  WordExportOptions,
 } from '../../shared/types';
 import { IPC } from '../../shared/ipc';
 import { getApiKey, getApiKeyState, getApiSettings, publicSettings, updateSettings } from './settings';
@@ -100,8 +103,14 @@ import { saveMindmapPng, saveMindmapSvg } from './export-mindmap';
 import { importDemoNotebooks } from './demo';
 import { log } from './logger';
 import { normalizeQuestionCode } from '../../shared/question-code';
+import {
+  applyCategoryOverrides,
+  isQuestionCategory,
+  normalizeCategoryList,
+} from '../../shared/question-type';
 import { findQuestionByCode } from './question-lookup';
 import { solvePageQuestionsInNotebook, solveQuestionsInNotebook } from './question-solve';
+import { exportExamPaper } from './export-paper';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Handler = (event: Electron.IpcMainInvokeEvent, ...args: any[]) => unknown;
@@ -139,6 +148,41 @@ function requireNotebookIdle(notebookId: string): void {
   if (isNotebookBusy(notebookId)) {
     throw new Error(notebookBusyDetail(notebookId) ?? '这本笔记正在识别中，请等任务完成后再操作');
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* v1.7：统一题型分类（分类报告 / 自动练习试卷共用人工确认写回）         */
+/* ------------------------------------------------------------------ */
+
+/** 只接受「合法 questionId → 四种题型」的覆盖表，避免渲染层传脏数据。 */
+function sanitizeCategoryOverrides(value: unknown): Record<string, QuestionCategory> {
+  if (!value || typeof value !== 'object') return {};
+  const result: Record<string, QuestionCategory> = {};
+  for (const [questionId, category] of Object.entries(value as Record<string, unknown>)) {
+    if (!questionId || typeof questionId !== 'string') continue;
+    if (!isQuestionCategory(category)) continue;
+    result[questionId] = category;
+  }
+  return result;
+}
+
+/**
+ * 导出前把用户人工确认的题型写回 notebook 并持久化。
+ * 先保存再生成：即使生成失败，用户的选择也保留（任务书 §7.10）。
+ */
+function applyExportCategoryOverrides(
+  notebook: Notebook,
+  overrides: Record<string, QuestionCategory>,
+): void {
+  if (Object.keys(overrides).length === 0) return;
+  const changed = applyCategoryOverrides(notebook.questions, overrides, Date.now());
+  if (changed > 0) saveNotebook(notebook);
+}
+
+function exportTaskMessage(mode: 'progressive' | 'classified' | 'exam'): string {
+  if (mode === 'classified') return '正在生成题型分类报告';
+  if (mode === 'exam') return '正在生成自主练习试卷';
+  return '正在生成 Word 文档';
 }
 
 /** v1.5.3：记录一次人工框选修正到本地学习库（失败不影响主流程）。 */
@@ -709,42 +753,112 @@ export function registerIpc(): void {
     generateMindmap(notebookId, clientTaskId),
   );
 
-  handle(IPC.exportWord, async (_event, notebookId: string, clientTaskId?: string) => {
-    const notebook = loadNotebookOrThrow(notebookId);
-    const taskId =
-      typeof clientTaskId === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(clientTaskId)
-        ? clientTaskId
-        : `export-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    createTask({
-      jobId: taskId,
-      notebookId,
-      taskType: 'export',
-      total: 0,
-      message: `正在生成 Word 文档：${notebook.name}`,
-    });
-    reportTaskStage(taskId, 'exporting', { message: '正在生成 Word 文档' });
-    try {
-      const result = await exportNotebookWord(notebook, {
-        dataRoot: dataPaths().root,
-        outDir: dataPaths().wordDir,
-      });
-      finishTask(taskId, 'done', {
+  handle(
+    IPC.exportWord,
+    async (
+      _event,
+      notebookId: string,
+      clientTaskId?: string,
+      rawOptions?: WordExportOptions,
+    ) => {
+      const notebook = loadNotebookOrThrow(notebookId);
+      // v1.7：不传 options 或 mode=progressive 时完全保持 v1.6.3 的递进报告行为。
+      const mode = rawOptions?.mode === 'classified' ? 'classified' : 'progressive';
+      const categories = mode === 'classified' ? normalizeCategoryList(rawOptions?.categories) : [];
+      if (mode === 'classified' && categories.length === 0) {
+        throw new Error('请至少选择一种题型');
+      }
+      // 人工确认的题型先写回 notebook.json：生成失败也保留用户选择。
+      applyExportCategoryOverrides(notebook, sanitizeCategoryOverrides(rawOptions?.categoryOverrides));
+      const taskId =
+        typeof clientTaskId === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(clientTaskId)
+          ? clientTaskId
+          : `export-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const message = exportTaskMessage(mode);
+      createTask({
+        jobId: taskId,
+        notebookId,
+        taskType: 'export',
         total: 0,
-        done: 0,
-        message: `Word 已导出：${result.filename}`,
-        questions: notebook.questions.length,
-        highlights: notebook.highlights.length,
+        message: `${message}：${notebook.name}`,
       });
-      return result;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      finishTask(taskId, 'error', {
-        error: message,
-        message: `导出失败：${message}`,
+      reportTaskStage(taskId, 'exporting', { message });
+      try {
+        const result = await exportNotebookWord(notebook, {
+          dataRoot: dataPaths().root,
+          outDir: dataPaths().wordDir,
+          mode,
+          ...(mode === 'classified' ? { categories } : {}),
+        });
+        finishTask(taskId, 'done', {
+          total: 0,
+          done: 0,
+          message: `文档已导出：${result.filename}`,
+          questions: result.questions ?? notebook.questions.length,
+          highlights: notebook.highlights.length,
+        });
+        return result;
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        finishTask(taskId, 'error', {
+          error: detail,
+          message: `导出失败：${detail}`,
+        });
+        throw error;
+      }
+    },
+  );
+
+  /** v1.7：数学自主练习试卷（独立文档模式，渲染层不接触答案侧字段）。 */
+  handle(
+    IPC.exportPaper,
+    async (
+      _event,
+      notebookId: string,
+      clientTaskId: string | undefined,
+      rawOptions: PaperExportOptions,
+    ) => {
+      const notebook = loadNotebookOrThrow(notebookId);
+      const categories = normalizeCategoryList(rawOptions?.categories);
+      if (categories.length === 0) throw new Error('请至少选择一种题型');
+      applyExportCategoryOverrides(notebook, sanitizeCategoryOverrides(rawOptions?.categoryOverrides));
+      const taskId =
+        typeof clientTaskId === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(clientTaskId)
+          ? clientTaskId
+          : `paper-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const message = exportTaskMessage('exam');
+      createTask({
+        jobId: taskId,
+        notebookId,
+        taskType: 'export',
+        total: 0,
+        message: `${message}：${notebook.name}`,
       });
-      throw error;
-    }
-  });
+      reportTaskStage(taskId, 'exporting', { message });
+      try {
+        const result = await exportExamPaper(notebook, {
+          dataRoot: dataPaths().root,
+          outDir: dataPaths().wordDir,
+          categories,
+        });
+        finishTask(taskId, 'done', {
+          total: 0,
+          done: 0,
+          message: `试卷已导出：${result.filename}`,
+          questions: result.questions ?? 0,
+          highlights: 0,
+        });
+        return result;
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        finishTask(taskId, 'error', {
+          error: detail,
+          message: `导出失败：${detail}`,
+        });
+        throw error;
+      }
+    },
+  );
   handle(IPC.exportMindmapPng, (_event, notebookId: string, dataUrl: string) => {
     const notebook = loadNotebookOrThrow(notebookId);
     return saveMindmapPng(notebook, dataUrl, dataPaths().mindmapDir);
@@ -891,6 +1005,36 @@ export function registerIpc(): void {
       updatedAt: match.notebook.updatedAt,
     };
   });
+
+  /**
+   * v1.7：人工确认一道题的统一题型分类。
+   * - 传 null 清除人工确认（回到自动推断）；
+   * - 只写 questionType 增量字段，不改题目 id / 页码 / 题号 / 识别码。
+   */
+  handle(
+    IPC.questionsSetType,
+    (_event, notebookId: string, questionId: string, category: QuestionCategory | null) => {
+      requireNotebookIdle(notebookId);
+      const notebook = loadNotebookOrThrow(notebookId);
+      const question = notebook.questions.find((item) => item.id === questionId);
+      if (!question) throw new Error('题目不存在或已被删除');
+      if (category === null) {
+        delete question.questionType;
+        delete question.questionTypeSource;
+        delete question.questionTypeConfidence;
+        delete question.questionTypeUpdatedAt;
+        log.info(`清除人工确认题型：${notebook.name} · 第 ${question.number || '?'} 题`);
+        return saveNotebook(notebook);
+      }
+      if (!isQuestionCategory(category)) throw new Error('未知题型，只能是选择题/填空题/计算题/解答题');
+      question.questionType = category;
+      question.questionTypeSource = 'user';
+      question.questionTypeConfidence = 'high';
+      question.questionTypeUpdatedAt = Date.now();
+      log.info(`人工确认题型：${notebook.name} · 第 ${question.number || '?'} 题 → ${category}`);
+      return saveNotebook(notebook);
+    },
+  );
 
   handle(IPC.questionsRecrop, async (_event, notebookId: string, questionId: string) => {
     requireNotebookIdle(notebookId);

@@ -1,7 +1,13 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { IPC } from '../shared/ipc';
 import type { AtlasApi } from '../shared/ipc';
-import type { JobEvent, TaskStatus } from '../shared/types';
+import type {
+  JobEvent,
+  PaperExportOptions,
+  QuestionCategory,
+  TaskStatus,
+  WordExportOptions,
+} from '../shared/types';
 
 const api: AtlasApi = {
   app: {
@@ -60,6 +66,8 @@ const api: AtlasApi = {
   },
   questions: {
     lookup: (code: string) => ipcRenderer.invoke(IPC.questionsLookup, code),
+    setType: (notebookId: string, questionId: string, category: QuestionCategory | null) =>
+      ipcRenderer.invoke(IPC.questionsSetType, notebookId, questionId, category),
     solve: (notebookId: string, questionIds: string[]) =>
       ipcRenderer.invoke(IPC.questionsSolve, notebookId, questionIds),
     solvePage: (notebookId: string, imageId: string) =>
@@ -111,8 +119,10 @@ const api: AtlasApi = {
       ipcRenderer.invoke(IPC.mindmapGenerate, notebookId, clientTaskId),
   },
   exporter: {
-    word: (notebookId: string, clientTaskId?: string) =>
-      ipcRenderer.invoke(IPC.exportWord, notebookId, clientTaskId),
+    word: (notebookId: string, clientTaskId?: string, options?: WordExportOptions) =>
+      ipcRenderer.invoke(IPC.exportWord, notebookId, clientTaskId, options),
+    paper: (notebookId: string, clientTaskId: string | undefined, options: PaperExportOptions) =>
+      ipcRenderer.invoke(IPC.exportPaper, notebookId, clientTaskId, options),
     mindmapPng: (notebookId: string, dataUrl: string) =>
       ipcRenderer.invoke(IPC.exportMindmapPng, notebookId, dataUrl),
     mindmapSvg: (notebookId: string, svg: string) =>

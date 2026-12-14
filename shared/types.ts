@@ -324,6 +324,25 @@ export interface FormulaItem {
 
 export type Confidence = 'high' | 'medium' | 'low';
 
+/* ------------------------------------------------------------------ */
+/* v1.7：统一数学题型分类（题型分类报告 / 自主练习试卷共用）            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 四种统一题型分类：
+ * - choice   选择题：要求从给出的选项中选择答案
+ * - fill     填空题：要求填写数值、表达式或数学结论
+ * - calc     计算题：以数学计算、运算或推导为主要要求
+ * - solution 解答题：要求完整过程、逻辑论证或综合推理
+ *
+ * 旧数据没有该字段，由 `shared/question-type.ts` 依据 `type` / `options` / `original`
+ * 等既有字段确定性推断，不重新 OCR、不改写旧数据。
+ */
+export type QuestionCategory = 'choice' | 'fill' | 'calc' | 'solution';
+
+/** 题型分类来源：user = 用户人工确认；model = 识别模型输出；rule = 本地规则推断。 */
+export type QuestionCategorySource = 'user' | 'model' | 'rule';
+
 export interface QuestionItem {
   id: string;
   /** 题号，如 "7" / "12(2)" */
@@ -332,6 +351,17 @@ export interface QuestionItem {
   page: number | null;
   /** 题型文字：单选题 / 解答题 / 阅读理解 … */
   type: string;
+  /**
+   * v1.7：统一题型分类。缺省时由共享分类器按现有字段推断；
+   * 该字段只做增量补充，不改变原有 `type` 展示文字。
+   */
+  questionType?: QuestionCategory;
+  /** v1.7：分类来源；user 的人工确认优先级最高，不会被自动推断覆盖。 */
+  questionTypeSource?: QuestionCategorySource;
+  /** v1.7：分类置信度（high / medium / low）。 */
+  questionTypeConfidence?: Confidence;
+  /** v1.7：最近一次写入/人工确认时间（epoch ms）。 */
+  questionTypeUpdatedAt?: number;
   /** 原题，包含选项描述 */
   original: string;
   options: string[];
@@ -640,6 +670,14 @@ export interface ExportResult {
   path: string;
   filename: string;
   bytes: number;
+  /** v1.7：本次生成的文档模式；旧调用方忽略即可。 */
+  mode?: 'progressive' | 'classified' | 'exam';
+  /** v1.7：文档实际包含的题型（按统一分类顺序）。 */
+  categories?: QuestionCategory[];
+  /** v1.7：文档实际包含的题目数。 */
+  questions?: number;
+  /** v1.7：因题型无法确定、未被收入分类报告/试卷的题目数（不会静默丢弃）。 */
+  skippedUncategorized?: number;
   /** v1.4：文档生成后的数学公式内部校验摘要。 */
   math?: {
     formulas: number;
@@ -658,6 +696,27 @@ export interface ExportResult {
     notFound: number;
     reportPath?: string;
   };
+}
+
+/**
+ * v1.7：Word 报告生成参数。
+ * 不传或 `mode` 缺省 = 原有递进报告，调用方与旧行为完全兼容。
+ */
+export interface WordExportOptions {
+  /** progressive = 原有页码/题号递进报告（默认）；classified = 题型分类报告。 */
+  mode?: 'progressive' | 'classified';
+  /** classified 模式使用：只生成这些题型（单选/多选/全选由界面控制）。 */
+  categories?: QuestionCategory[];
+  /** 人工确认的题型覆盖：key = questionId；写入后会持久化到 notebook.json。 */
+  categoryOverrides?: Record<string, QuestionCategory>;
+}
+
+/** v1.7：自主练习试卷生成参数。 */
+export interface PaperExportOptions {
+  /** 必填：试卷包含哪些题型。 */
+  categories: QuestionCategory[];
+  /** 人工确认的题型覆盖：key = questionId。 */
+  categoryOverrides?: Record<string, QuestionCategory>;
 }
 
 /** v1.5.3：本机人工修正学习库统计（设置页展示）。 */

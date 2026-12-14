@@ -678,9 +678,26 @@ export function updateNotebookFromRenderer(incoming: Notebook): Notebook {
   const existingById = new Map(existing.questions.map((question) => [question.id, question]));
   merged.questions = merged.questions.map((incoming) => {
     const before = existingById.get(incoming.id);
-    if (!before || !isManualScreenshotProtected(before)) return incoming;
+    if (!before) return incoming;
+    // v1.7：题型分类（尤其用户人工确认）由主进程/专用 IPC 维护。
+    // 渲染层自动保存的旧副本不得把已有的 questionType 字段覆盖掉（否则选择会丢失）。
+    const classificationPreserved =
+      before.questionType && (!incoming.questionType || before.questionTypeSource === 'user')
+        ? {
+            questionType: before.questionType,
+            ...(before.questionTypeSource ? { questionTypeSource: before.questionTypeSource } : {}),
+            ...(before.questionTypeConfidence ? { questionTypeConfidence: before.questionTypeConfidence } : {}),
+            ...(before.questionTypeUpdatedAt ? { questionTypeUpdatedAt: before.questionTypeUpdatedAt } : {}),
+          }
+        : {};
+    if (!isManualScreenshotProtected(before)) {
+      return Object.keys(classificationPreserved).length > 0
+        ? { ...incoming, ...classificationPreserved }
+        : incoming;
+    }
     return {
       ...incoming,
+      ...classificationPreserved,
       image: before.image,
       trace: before.trace,
       screenshotStatus: before.screenshotStatus,

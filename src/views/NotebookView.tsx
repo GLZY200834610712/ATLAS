@@ -25,8 +25,9 @@ import {
   WandSparkles,
   X,
 } from 'lucide-react';
-import type { Notebook, QuestionItem, SourceImage } from '@shared/types';
+import type { ExportResult, Notebook, QuestionItem, SourceImage } from '@shared/types';
 import { subjectMeta, subjectLabel, KIND_LABEL } from '@shared/subjects';
+import { describeCategories } from '@shared/question-type';
 import { useApp } from '../state/AppStore';
 import { cleanError, relativeTime } from '../lib/format';
 import {
@@ -45,6 +46,11 @@ import { RegionEditor } from '../components/RegionEditor';
 import { MindMap } from '../components/MindMap';
 import { HighlightCard, NoteSections, QuestionCard } from '../components/ContentBlocks';
 import { RegenerateDialog, type RegenerateOptions } from '../components/RegenerateDialog';
+import {
+  ReportDialog,
+  type ReportDialogMode,
+  type ReportGenerateRequest,
+} from '../components/ReportDialog';
 import { ScopeConfirmDialog, type ScopeResolvedSummary } from '../components/ScopeConfirmDialog';
 import { ScopeImageTool } from '../components/ScopeImageTool';
 import { TaskProgressCard } from '../components/TaskProgressCard';
@@ -111,6 +117,8 @@ export function NotebookView({ id }: { id: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [regenerateOpen, setRegenerateOpen] = useState(false);
+  /** v1.7：数学笔记的报告 / 试卷生成弹窗；null = 关闭。 */
+  const [reportOpen, setReportOpen] = useState<ReportDialogMode | null>(null);
   const [imageAction, setImageAction] = useState<ImageAction | null>(null);
   const [recropId, setRecropId] = useState<string | null>(null);
   const pendingPageSolve = useRef<{ imageId: string } | null>(null);
@@ -164,6 +172,7 @@ export function NotebookView({ id }: { id: string }) {
     setEditing(false);
     setMenuOpen(false);
     setRegenerateOpen(false);
+    setReportOpen(null);
     setVisibleQuestions(LIMITS.listInitialRows);
     setVisibleHighlights(LIMITS.listInitialRows);
     setVisibleImages(60);
@@ -332,6 +341,62 @@ export function NotebookView({ id }: { id: string }) {
     [notebook],
   );
 
+  /**
+   * 导出完成后的统一 warning 提示：不阻断导出，只提醒需要留意的地方。
+   * `includeSkippedUncategorized` 仅用于 v1.7 新文档；非数学笔记的旧导出路径保持行为不变。
+   */
+  const notifyExportWarnings = (
+    result: ExportResult,
+    questions: QuestionItem[],
+    includeSkippedUncategorized = false,
+  ) => {
+    const warnings: string[] = [];
+    // v1.7：题型无法确定的题目不会静默丢弃，明确提示数量。
+    if (includeSkippedUncategorized && (result.skippedUncategorized ?? 0) > 0) {
+      warnings.push(
+        `有 ${result.skippedUncategorized} 道题因题型无法确定，未收入本次文档；可稍后人工确认题型再生成`,
+      );
+    }
+    const math = result.math;
+    if (math && math.degraded > 0) {
+      warnings.push(
+        `有 ${math.degraded} 个公式转换异常，已记录到 math-check.json，可在输出目录查看`,
+      );
+    }
+    let shots: ScreenshotStatusCounts | null = null;
+    if (result.screenshots) {
+      shots = {
+        total: result.screenshots.total,
+        matched: result.screenshots.matched,
+        recovered: result.screenshots.recovered,
+        pageFallback: result.screenshots.pageFallback,
+        pendingReview: result.screenshots.pendingReview,
+        notFound: result.screenshots.notFound,
+        unknown: 0,
+        issues:
+          result.screenshots.pageFallback +
+          result.screenshots.pendingReview +
+          result.screenshots.notFound,
+      };
+    } else if (questions.length) {
+      // 主进程旧版本没有返回截图摘要时，用当前 notebook 状态兜底统计
+      shots = screenshotStatusCounts(questions);
+    }
+    if (shots && shots.issues > 0) {
+      const parts: string[] = [];
+      if (shots.pageFallback) parts.push(`整页兜底 ${shots.pageFallback} 道`);
+      if (shots.pendingReview) parts.push(`待核对 ${shots.pendingReview} 道`);
+      if (shots.notFound) parts.push(`未找到 ${shots.notFound} 道`);
+      warnings.push(`截图：${parts.join('、')}，请留意`);
+    }
+    if (warnings.length) {
+      toast('info', '导出完成，请留意以下内容', warnings.join('\n'), undefined, {
+        warning: true,
+      });
+    }
+  };
+
+  /** 非数学笔记：保持原有「导出 Word」直连行为（v1.6.3 兼容）。 */
   const exportWord = async () => {
     if (!notebook || busy) return;
     setBusy('export');
@@ -349,48 +414,93 @@ export function NotebookView({ id }: { id: string }) {
           onClick: () => void window.atlas.app.showItemInFolder(result.path),
         },
       );
-
-      // 不阻断导出：公式降级 / 截图兜底等只做 warning 提示
-      const warnings: string[] = [];
-      if (math && math.degraded > 0) {
-        warnings.push(
-          `有 ${math.degraded} 个公式转换异常，已记录到 math-check.json，可在输出目录查看`,
-        );
-      }
-      let shots: ScreenshotStatusCounts | null = null;
-      if (result.screenshots) {
-        shots = {
-          total: result.screenshots.total,
-          matched: result.screenshots.matched,
-          recovered: result.screenshots.recovered,
-          pageFallback: result.screenshots.pageFallback,
-          pendingReview: result.screenshots.pendingReview,
-          notFound: result.screenshots.notFound,
-          unknown: 0,
-          issues:
-            result.screenshots.pageFallback +
-            result.screenshots.pendingReview +
-            result.screenshots.notFound,
-        };
-      } else if (notebook.questions.length) {
-        // 主进程旧版本没有返回截图摘要时，用当前 notebook 状态兜底统计
-        shots = screenshotStatusCounts(notebook.questions);
-      }
-      if (shots && shots.issues > 0) {
-        const parts: string[] = [];
-        if (shots.pageFallback) parts.push(`整页兜底 ${shots.pageFallback} 道`);
-        if (shots.pendingReview) parts.push(`待核对 ${shots.pendingReview} 道`);
-        if (shots.notFound) parts.push(`未找到 ${shots.notFound} 道`);
-        warnings.push(`截图：${parts.join('、')}，请留意`);
-      }
-      if (warnings.length) {
-        toast('info', '导出完成，请留意以下内容', warnings.join('\n'), undefined, {
-          warning: true,
-        });
-      }
+      notifyExportWarnings(result, notebook.questions);
     } catch (error) {
       void dismissTask(localTaskId);
       toast('error', '导出 Word 失败', cleanError(error));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /**
+   * v1.7：数学笔记「生成报告 / 试卷模式」入口。
+   * 没有题目时给出明确提示，不打开空弹窗；识别/重解/生成互斥。
+   */
+  const openReportDialog = (mode: ReportDialogMode) => {
+    if (!notebook || busy || jobRunning) return;
+    if (!notebook.questions.length) {
+      toast(
+        'info',
+        mode === 'paper' ? '还没有可组成试卷的题目' : '还没有可生成报告的题目',
+        '先在「原图」页放入照片并完成识别，题目整理完成后即可生成。',
+      );
+      return;
+    }
+    setReportOpen(mode);
+  };
+
+  /**
+   * v1.7：生成递进报告 / 题型分类报告 / 自主练习试卷。
+   * 沿用任务中心 `export` 任务卡；失败时向上抛出，由 ReportDialog 内联展示并保留选择。
+   */
+  const exportReport = async (request: ReportGenerateRequest) => {
+    if (!notebook) throw new Error('笔记还没有加载完成');
+    if (busy) throw new Error('正在执行其他任务，请稍候再试');
+    const isPaper = request.mode === 'paper';
+    const isClassified = request.mode === 'classified';
+    const taskMessage = isPaper
+      ? '正在生成自主练习试卷…'
+      : isClassified
+        ? '正在生成题型分类报告…'
+        : '正在生成递进报告…';
+    setBusy('report');
+    const localTaskId = beginLocalTask('export', notebook.id, 0, taskMessage);
+    try {
+      await flushSave();
+      const result = isPaper
+        ? await window.atlas.exporter.paper(notebook.id, localTaskId, {
+            categories: request.categories ?? [],
+            categoryOverrides: request.categoryOverrides,
+          })
+        : await window.atlas.exporter.word(notebook.id, localTaskId, {
+            mode: isClassified ? 'classified' : 'progressive',
+            categories: request.categories,
+            categoryOverrides: request.categoryOverrides,
+          });
+
+      // 成功：先关闭弹窗，再提示结果。
+      setReportOpen(null);
+      const title = isPaper
+        ? '自主练习试卷已生成'
+        : isClassified
+          ? '题型分类报告已生成'
+          : '递进报告已生成';
+      const categories = result.categories?.length ? result.categories : request.categories ?? [];
+      // 递进报告不按题型组织，toast 不显示题型文案（保持 v1.6.3 的导出反馈语义）。
+      const categoryText =
+        request.mode !== 'progressive' && categories.length
+          ? ` · ${describeCategories(categories)}`
+          : '';
+      const count = result.questions ?? notebook.questions.length;
+      toast('success', title, `${result.filename} · ${count} 道题${categoryText}`, {
+        label: '在文件夹中显示',
+        onClick: () => void window.atlas.app.showItemInFolder(result.path),
+      });
+      notifyExportWarnings(result, notebook.questions, true);
+
+      // 主进程会把人工确认的题型写回 notebook.json；刷新本地副本，
+      // 下次打开弹窗时这些题组不再重复询问。刷新失败不影响本次导出结果。
+      try {
+        const updated = await window.atlas.notebooks.get(notebook.id);
+        adoptNotebook(updated);
+      } catch {
+        /* 忽略：导出已完成 */
+      }
+    } catch (error) {
+      void dismissTask(localTaskId);
+      toast('error', isPaper ? '生成自主练习试卷失败' : '生成报告失败', cleanError(error));
+      throw error;
     } finally {
       setBusy(null);
     }
@@ -944,10 +1054,41 @@ export function NotebookView({ id }: { id: string }) {
               {notebook.stats.questions || notebook.stats.sections ? `继续识别 ${pendingImages.length} 张` : '开始识别'}
             </button>
           )}
-          <button className="btn" onClick={() => void exportWord()} disabled={Boolean(busy)}>
-            {busy === 'export' ? <LoaderCircle className="spinner" /> : <Download />}
-            导出 Word
-          </button>
+          {notebook.subject === 'math' ? (
+            <>
+              <button
+                className="btn"
+                onClick={() => openReportDialog('report')}
+                disabled={Boolean(busy) || Boolean(jobRunning)}
+                title="生成递进报告或题型分类报告"
+              >
+                {busy === 'report' && reportOpen === 'report' ? (
+                  <LoaderCircle className="spinner" />
+                ) : (
+                  <FileText />
+                )}
+                生成报告
+              </button>
+              <button
+                className="btn btn--soft"
+                onClick={() => openReportDialog('paper')}
+                disabled={Boolean(busy) || Boolean(jobRunning)}
+                title="生成只含题目、不含答案与解析的自主练习试卷"
+              >
+                {busy === 'report' && reportOpen === 'paper' ? (
+                  <LoaderCircle className="spinner" />
+                ) : (
+                  <ListChecks />
+                )}
+                试卷模式
+              </button>
+            </>
+          ) : (
+            <button className="btn" onClick={() => void exportWord()} disabled={Boolean(busy)}>
+              {busy === 'export' ? <LoaderCircle className="spinner" /> : <Download />}
+              导出 Word
+            </button>
+          )}
           <button className="btn btn--soft" onClick={openRegenerate} disabled={Boolean(busy) || Boolean(jobRunning) || !notebook.sourceImages.length}>
             {busy === 'regenerate' ? <LoaderCircle className="spinner" /> : <RefreshCw />}
             重新生成
@@ -1553,6 +1694,14 @@ export function NotebookView({ id }: { id: string }) {
           notebook={notebook}
           onClose={() => setRegenerateOpen(false)}
           onConfirm={confirmRegenerate}
+        />
+      )}
+      {reportOpen && (
+        <ReportDialog
+          notebook={notebook}
+          initialMode={reportOpen}
+          onClose={() => setReportOpen(null)}
+          onGenerate={exportReport}
         />
       )}
       {scopeOpen && (

@@ -11,7 +11,9 @@ import type {
   ManualScreenshotResult,
   Notebook,
   NotebookSummary,
+  PaperExportOptions,
   QuestionLookupResult,
+  QuestionCategory,
   PublicSettings,
   ScopeConfirmInput,
   SettingsPatch,
@@ -20,6 +22,7 @@ import type {
   TaskStatus,
   TestConnectionResult,
   UserMarking,
+  WordExportOptions,
 } from './types';
 
 export const IPC = {
@@ -64,6 +67,8 @@ export const IPC = {
   questionsSolve: 'questions:solve',
   questionsSolvePage: 'questions:solve-page',
   questionsLookup: 'questions:lookup',
+  /** v1.7：人工确认单道题的统一题型分类（选择题/填空题/计算题/解答题）。 */
+  questionsSetType: 'questions:set-type',
   questionsResolveScope: 'questions:resolve-scope',
   validationRebuildDebug: 'validation:rebuild-debug',
   jobAnalyze: 'job:analyze',
@@ -87,7 +92,10 @@ export const IPC = {
   questionsConfirmLowRisk: 'questions:confirm-low-risk',
   questionsSkipScreenshot: 'questions:skip-screenshot',
   mindmapGenerate: 'mindmap:generate',
+  /** v1.7：原有 Word 报告（递进 / 题型分类）。 */
   exportWord: 'export:word',
+  /** v1.7：数学自主练习试卷（独立文档模式，不显示答案与解析）。 */
+  exportPaper: 'export:paper',
   exportMindmapPng: 'export:mindmap-png',
   exportMindmapSvg: 'export:mindmap-svg',
   toast: 'ui:toast',
@@ -157,6 +165,15 @@ export interface AtlasApi {
   questions: {
     /** 按识别码查找题目（跨全部笔记）。 */
     lookup(code: string): Promise<QuestionLookupResult | null>;
+    /**
+     * v1.7：人工确认一道题的统一题型分类（传 null 清除人工确认）。
+     * 写入 questionType / questionTypeSource=user 并持久化。
+     */
+    setType(
+      notebookId: string,
+      questionId: string,
+      category: QuestionCategory | null,
+    ): Promise<Notebook>;
     /** v1.6.3：只重新解题（答案/步骤/知识点/公式），不改变截图与来源图。 */
     solve(notebookId: string, questionIds: string[]): Promise<Notebook>;
     /** v1.6.3：重新框选后，解该来源页上的全部题目。 */
@@ -206,7 +223,22 @@ export interface AtlasApi {
     generate(notebookId: string, clientTaskId?: string): Promise<Notebook>;
   };
   exporter: {
-    word(notebookId: string, clientTaskId?: string): Promise<ExportResult>;
+    /**
+     * v1.7：Word 报告。
+     * - 不传 options 或 mode=progressive：原有递进报告，行为与 v1.6.3 完全一致；
+     * - mode=classified + categories：题型分类报告。
+     */
+    word(
+      notebookId: string,
+      clientTaskId?: string,
+      options?: WordExportOptions,
+    ): Promise<ExportResult>;
+    /** v1.7：数学自主练习试卷（独立排版，不渲染答案/解析/步骤）。 */
+    paper(
+      notebookId: string,
+      clientTaskId: string | undefined,
+      options: PaperExportOptions,
+    ): Promise<ExportResult>;
     mindmapPng(notebookId: string, dataUrl: string): Promise<ExportResult>;
     mindmapSvg(notebookId: string, svg: string): Promise<ExportResult>;
   };
