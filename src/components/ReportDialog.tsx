@@ -295,7 +295,7 @@ export function ReportDialog({
                   <p>
                     {isPaper
                       ? '试卷只包含勾选的题型，按选择题、填空题、计算题、解答题顺序分章。'
-                      : '分类报告只包含勾选的题型，各题型内按原页码与题号顺序排列。'}
+                      : '分类报告只包含勾选的题型，各题型内按原页码顺序排列（同一题组内保持原顺序）。'}
                   </p>
                 </div>
                 <div className="report-dialog__section-side">
@@ -354,7 +354,8 @@ export function ReportDialog({
             </section>
           )}
 
-          {baseUncertainGroups.length > 0 && (
+          {/* v1.7.1：递进报告不使用题型分类，不显示人工确认区（此前会显示但提交时被忽略）。 */}
+          {showCategories && baseUncertainGroups.length > 0 && (
             <section className="report-dialog__section">
               <div className="report-dialog__warn-head">
                 <CircleAlert />

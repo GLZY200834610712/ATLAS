@@ -10,7 +10,7 @@ ATLAS 是一个本地优先的 Windows 学习工具：把教材、练习册、�
 
 无需安装 Node.js，下载压缩包后解压即可使用：
 
-**[下载 ATLAS v1.7.0 Windows 免安装版](https://github.com/GLZY200834610712/ATLAS/releases/download/v1.7.0/ATLAS-v1.7.0-win-x64.zip)**
+**[下载 ATLAS v1.7.1 Windows 免安装版](https://github.com/GLZY200834610712/ATLAS/releases/download/v1.7.1/ATLAS-v1.7.1-win-x64.zip)**
 
 1. 解压 ZIP，进入 `ATLAS` 文件夹；
 2. 双击 `ATLAS.exe`；
@@ -18,7 +18,7 @@ ATLAS 是一个本地优先的 Windows 学习工具：把教材、练习册、�
 4. Word 报告功能需要本机安装 Microsoft Word；
 5. API Key 需在 ATLAS「设置」中自行填写，不会随安装包分发。
 
-> ZIP SHA256：`9F27AF85F4C8A80972623C85B8E7E41FD1AD0AF24E14FD123AAA4F3956FCA227`
+> ZIP SHA256：`7A23EB65B70D25669F3C28595F0BAE8A1114A921103B5D1A47F4D8C08152D062`
 
 ## 功能
 
@@ -30,6 +30,7 @@ ATLAS 是一个本地优先的 Windows 学习工具：把教材、练习册、�
 - **截图恢复**：定位校验、人工确认、人工框选、重新获取原题截图
 - **Word 报告**：品牌化封面、页眉页脚、楷体加粗正文、双列元数据与真实报告页数
 - **三种文档封面**：`STUDY REPORT` / `CATEGORIZED REPORT` / `PRACTICE PAPER`，底部宣传语统一为「無限進步」
+- **v1.7.1 修复**：递进报告不再显示无效的题型人工确认区；数学笔记不能从笔记库卡片快捷导出绕过报告方式选择（非数学保留）；试卷白名单补充 `questionTypeSource`；`sanitizeExamText` 减少对题干行的误伤
 - **公式**：Word 原生 OMML；多段混合公式自动拆分修复
 - **学习校准**：根据人工纠正的截图框，学习偏移并应用到后续识别
 - **思维导图**：从笔记内容生成可编辑思维导图，导出 PNG/SVG
@@ -95,6 +96,5 @@ assets/brand/    品牌母版与导出资源
 ## License
 
 MIT，见 [LICENSE](LICENSE)。
-
 
 

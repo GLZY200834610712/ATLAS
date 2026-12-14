@@ -32,6 +32,7 @@ import {
   toExamQuestion,
 } from '../electron/lib/export-paper';
 import { questionCode } from '../shared/question-code';
+import { classifyQuestion } from '../shared/question-type';
 import type { QuestionCategory } from '../shared/types';
 
 const DATA_ROOT = fixturePath('data');
@@ -449,6 +450,19 @@ export default async function run(t: TestContext): Promise<void> {
       '不处理正常题干里的「解答」「答案」字',
     );
     t.eq(sanitizeExamText('已知 $x=1$，求 $x+1$。'), '已知 $x=1$，求 $x+1$。', '公式文本原样保留');
+    // v1.7.1：独立审查发现的误伤边界 —— 明显是题干/提问的行保留
+    t.eq(
+      sanitizeExamText('答：为什么函数在 x=0 处连续？'),
+      '答：为什么函数在 x=0 处连续？',
+      '行首「答：」+ 问句应保留（不误删题干）',
+    );
+    t.eq(
+      sanitizeExamText("解答：已知函数 f(x)=x^2，求 f'(1)。"),
+      "解答：已知函数 f(x)=x^2，求 f'(1)。",
+      '行首「解答：已知…求…」题干式提示应保留',
+    );
+    t.eq(sanitizeExamText('解：由已知得 $x=1$。'), '', '行首「解：」解题块仍删除');
+    t.eq(sanitizeExamText('答：______'), '', '行首「答：」答题空位仍删除');
 
     t.section('0.1 白名单构造器：试卷题目只含考试字段');
     const fullQuestion = { ...questionById.get('q-solution-1'), questionType: 'solution', questionTypeSource: 'user' };
@@ -473,6 +487,12 @@ export default async function run(t: TestContext): Promise<void> {
     ]) {
       t.ok(!(forbidden in constructed), `白名单构造器不得保留答案侧字段「${forbidden}」`);
     }
+    t.eq(constructed.questionTypeSource, 'user', 'v1.7.1：白名单保留 questionTypeSource（人工确认来源）');
+    t.eq(
+      classifyQuestion(constructed).source,
+      'user',
+      '白名单构造后的题目仍能识别 user 人工确认来源（报告与试卷分类优先级一致）',
+    );
 
     t.section('0.2 答题空间行数（契约 §2.3.3 表）');
     t.eq(answerLineCount('choice', 0), 1, '选择题固定 1 行');

@@ -136,6 +136,8 @@ export const EXAM_QUESTION_FIELDS = [
   'sourceImageId',
   'bbox',
   'questionType',
+  // v1.7.1：人工确认来源（user/model/rule）——分类优先级需要；不属于答案侧字段。
+  'questionTypeSource',
   'type',
 ] as const;
 
@@ -154,11 +156,16 @@ export interface ExamQuestion {
   sourceImageId: string | null;
   bbox: BBox | null;
   questionType?: QuestionCategory;
+  questionTypeSource?: 'user' | 'model' | 'rule';
   type: string;
 }
 
 function isQuestionCategoryValue(value: unknown): value is QuestionCategory {
   return value === 'choice' || value === 'fill' || value === 'calc' || value === 'solution';
+}
+
+function isQuestionTypeSourceValue(value: unknown): value is 'user' | 'model' | 'rule' {
+  return value === 'user' || value === 'model' || value === 'rule';
 }
 
 function textValue(value: unknown): string {
@@ -177,6 +184,9 @@ function stringList(value: unknown): string[] {
 export function toExamQuestion(question: QuestionItem | null | undefined): ExamQuestion {
   const source = (question ?? {}) as Partial<QuestionItem>;
   const category = isQuestionCategoryValue(source.questionType) ? source.questionType : null;
+  const categorySource = isQuestionTypeSourceValue(source.questionTypeSource)
+    ? source.questionTypeSource
+    : null;
   const bbox = Array.isArray(source.bbox) && source.bbox.length >= 4
     ? ([Number(source.bbox[0]), Number(source.bbox[1]), Number(source.bbox[2]), Number(source.bbox[3])] as BBox)
     : null;
@@ -192,6 +202,7 @@ export function toExamQuestion(question: QuestionItem | null | undefined): ExamQ
     sourceImageId: textValue(source.sourceImageId) || null,
     bbox,
     ...(category ? { questionType: category } : {}),
+    ...(categorySource ? { questionTypeSource: categorySource } : {}),
     type: inlineText(source.type, 40),
   };
 }
@@ -206,6 +217,17 @@ export function toExamQuestion(question: QuestionItem | null | undefined): ExamQ
  */
 const EXAM_ANSWER_LINE_START =
   /^\s*(?:【|\[)?\s*(?:参考答案|正确答案|答案|解析|详解|解答|解题步骤|知识点|运用公式|答案出处|解|答)\s*[:：】\]]/;
+
+/**
+ * v1.7.1：明显是「题干/提问」的行不应被行首答案块规则误删（独立审查发现）：
+ * - 以问号结尾：`答：为什么函数在 x=0 处连续？`；
+ * - `解答：` 后接题干式提示词：`解答：已知函数 f(x)=x²，求 f'(1)。`。
+ * 注意：`解：由已知得…` 这类典型解题块（`解：` 后接「由/因为/设…」）仍按答案块删除；
+ * `答：______` 这类答题空位也仍删除（避免把答案填写位带入试卷）。
+ */
+const EXAM_QUESTION_LIKE_END = /[?？]\s*$/;
+const EXAM_QUESTION_LIKE_START =
+  /^\s*(?:解答|解|答)\s*[:：]\s*(?:请|为什么|什么|哪|如何|是否|试|已知|若|下列|求|证明|计算|判断|讨论)/;
 
 /**
  * 行内答案块标记：`答案：` 之后的内容整行截断；`【答案】` / `【解析】` 等报告字段标签出现即截断。
@@ -235,7 +257,12 @@ export function sanitizeExamText(value: unknown): string {
       kept.push('');
       continue;
     }
-    if (EXAM_ANSWER_LINE_START.test(line)) continue;
+    if (EXAM_ANSWER_LINE_START.test(line)) {
+      if (EXAM_QUESTION_LIKE_END.test(line) || EXAM_QUESTION_LIKE_START.test(line)) {
+        kept.push(line);
+      }
+      continue;
+    }
     const match = EXAM_ANSWER_INLINE.exec(line);
     if (match && match.index >= 0) {
       const head = line.slice(0, match.index).replace(/\s+$/g, '');

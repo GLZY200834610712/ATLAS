@@ -186,14 +186,25 @@ async function main() {
   await page.reload();
   await page.waitForSelector('.app', { timeout: 30_000 });
   await page.waitForSelector('.notebook-card', { timeout: 20_000 });
-  await page.locator('.notebook-card').filter({ hasText: '高等数学' }).first().click();
+  const mathCard = page.locator('.notebook-card').filter({ hasText: '高等数学' }).first();
+  const englishCard = page.locator('.notebook-card').filter({ hasText: '高中英语' }).first();
+  // v1.7.1：数学笔记不允许从笔记库卡片快捷导出绕过「生成报告」方式选择；非数学笔记保持旧快捷入口。
+  check(
+    '笔记库：数学笔记卡片不再提供旧的「导出 Word」快捷入口',
+    (await mathCard.locator('[title="导出 Word"]').count()) === 0,
+  );
+  check(
+    '笔记库：非数学笔记卡片保留「导出 Word」快捷入口（兼容）',
+    (await englishCard.locator('[title="导出 Word"]').count()) === 1,
+  );
+  await mathCard.click();
   await page.waitForSelector('.notebook-hero', { timeout: 20_000 });
   const reportBtn = page.getByRole('button', { name: '生成报告', exact: true });
   const paperBtn = page.getByRole('button', { name: '试卷模式', exact: true });
   await reportBtn.waitFor({ timeout: 15_000 });
   check('数学笔记出现「生成报告」入口', await reportBtn.isVisible());
   check('数学笔记出现独立「试卷模式」入口', await paperBtn.isVisible());
-  // 笔记库卡片上仍保留旧的「导出 Word」快捷入口（非数学路径不变）；这里只看数学笔记页头操作区。
+  // 数学笔记页头操作区：旧「导出 Word」由生成报告 / 试卷模式替代。
   check(
     '数学笔记页头不再出现旧的「导出 Word」按钮（由生成报告/试卷模式替代）',
     (await page.locator('.notebook-hero__actions').getByRole('button', { name: '导出 Word', exact: true }).count()) === 0,

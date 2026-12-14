@@ -119,6 +119,12 @@ export function LibraryView() {
   };
 
   const exportWord = async (notebook: NotebookSummary) => {
+    // v1.7.1：数学笔记必须先进入笔记页选择「生成报告」（递进 / 题型分类）或「试卷模式」，
+    // 不允许从笔记库卡片绕过报告方式选择；卡片上的快捷导出仅保留给非数学笔记。
+    if (notebook.subject === 'math') {
+      toast('info', '请在笔记内生成文档', '打开数学笔记后，用「生成报告」选择递进/题型分类报告，或用「试卷模式」生成练习试卷。');
+      return;
+    }
     if (exportingId) return;
     setExportingId(notebook.id);
     const localTaskId = beginLocalTask('export', notebook.id, 0, `正在生成 Word 文档：${notebook.name}`);
@@ -427,17 +433,19 @@ function NotebookCard({
         </div>
       </div>
       <div className="notebook-card__actions">
-        <span
-          className="cover-action"
-          role="button"
-          title="导出 Word"
-          onClick={(event) => {
-            event.stopPropagation();
-            onExport();
-          }}
-        >
-          {exporting ? <LoaderCircle className="spinner" /> : <Download />}
-        </span>
+        {notebook.subject !== 'math' && (
+          <span
+            className="cover-action"
+            role="button"
+            title="导出 Word"
+            onClick={(event) => {
+              event.stopPropagation();
+              onExport();
+            }}
+          >
+            {exporting ? <LoaderCircle className="spinner" /> : <Download />}
+          </span>
+        )}
         <span
           className="cover-action"
           role="button"
